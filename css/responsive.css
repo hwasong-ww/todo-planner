@@ -1,0 +1,33 @@
+/*
+  캘린더형 할일 앱 - 반응형 (responsive.css)
+  하는 일: 태블릿·휴대폰 화면 크기에 맞추기
+  작은 화면에서도 달력은 항상 보입니다: 위에 달력, 아래에 할일 (위아래로 쌓기)
+  ※ 다른 CSS를 덮어써야 하므로 HTML에서 가장 마지막에 불러옵니다.
+*/
+
+/* ===== 폭 900px 이하 (태블릿·휴대폰): 달력 위, 할일 아래 ===== */
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px 12px; }
+  .back-btn { display: inline-block; }        /* "▲ 달력" 버튼: 위로 스크롤 */
+  .cal-header h1 strong { font-size: 3.6rem; }
+  .day-cell { min-height: 80px; }
+  .preview { font-size: 1rem; }
+}
+
+/* ===== 폭 520px 이하 (휴대폰) ===== */
+@media (max-width: 520px) {
+  .calendar-view, .day-view { padding: 18px 12px 14px; border-radius: 18px; }
+  .nav-group { position: static; justify-content: center; margin-top: 4px; }   /* 버튼을 제목 아래로 */
+  .cal-header h1 strong { font-size: 3rem; }
+  .weekdays div { font-size: 0.72rem; letter-spacing: 0; }
+  .day-cell { min-height: 56px; padding: 2px 3px; }
+  .day-num { font-size: 0.9rem; min-width: 22px; height: 22px; line-height: 22px; }
+  /* 칸 안에는 글자 대신 펜 색 점 */
+  .preview { width: 6px; height: 6px; padding: 0; font-size: 0; border: none; border-radius: 50%; background: var(--c); display: inline-block; }
+  .day-cell { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 2px; }
+  .day-num { margin-right: 100%; }   /* 숫자 다음 줄부터 점 */
+  .more { display: none; }
+  .form-row { flex-wrap: wrap; }
+  .add-btn { width: 100%; }
+  .back-btn { position: static; margin-bottom: 4px; }
+}

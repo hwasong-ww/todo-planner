@@ -1,0 +1,6 @@
+# IntelliJ 설정 파일 (PC마다 달라서 올리지 않음)
+.idea/
+*.iml
+# 운영체제가 만드는 파일
+.DS_Store
+Thumbs.db

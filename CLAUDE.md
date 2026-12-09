@@ -1,0 +1,134 @@
+# CLAUDE.md — HTML실습 / todo (캘린더형 할일 관리 앱)
+
+이 문서는 코드를 고치기 전에 읽는 **설계·코딩 규칙** 문서입니다. 요구사항은 [PRD.md](PRD.md)에 있습니다.
+
+## 1. 실행 환경
+- 브라우저: 최신 Chrome / Edge (Windows PC: `C:\AIService\todo\`)
+- 실행: `todo.html` 더블클릭. 서버, Node.js, 설치 필요 없음
+- 저장: 브라우저 localStorage (키 `calendarTodos`). 다른 브라우저와는 공유되지 않음
+- 외부 라이브러리: 사용 금지
+
+## 2. 요구사항
+PRD.md 2절(UR-xx)과 5절(F-xx)을 따릅니다. 새 요구는 **PRD 2절에 먼저 기록 → 5절 연결 → 12절 변경 이력 → 코드 수정** 순서로 반영합니다.
+
+## 3. 폴더 구조
+역할별로 파일을 작게 나눴습니다. 고칠 곳을 찾기 쉽게 하려는 목적입니다.
+```
+todo\
+├─ todo.html              화면 구조 (달력 화면 + 상세 화면), CSS·JS 불러오는 순서
+├─ css\
+│  ├─ base.css            색 변수(:root), 글꼴, 카드 모양, 두 화면 배치, 색상 클래스(c-blue 등)
+│  ├─ calendar.css        달력: 필기체 월 제목, ‹ TODAY › 버튼, 세리프 요일, 선 격자, 형광펜 할일
+│  ├─ day.css             상세: 필기체 요일 제목, 밑줄 입력칸, 네모 체크, 손글씨 할일, 메모
+│  ├─ months.css          월별 색 (배경·카드·날짜 칸·제목, 1월~12월)
+│  └─ responsive.css      작은 화면: 달력 위 + 할일 아래 (항상 마지막에 불러옴)
+├─ js\
+│  ├─ settings.js         HTML 요소, 상수, 상태 변수 (항상 처음에 불러옴)
+│  ├─ storage.js          localStorage 읽기·쓰기
+│  ├─ date-utils.js       날짜 ↔ "YYYY-MM-DD" 변환
+│  ├─ calendar.js         달력 그리기, 달 이동, 화면 전환(#날짜)
+│  ├─ day-list.js         상세 목록 한 줄씩 그리기, 수정 상자
+│  ├─ todo-actions.js     추가·완료·수정·삭제·펼치기
+│  └─ main.js             이벤트 연결, 시작 (항상 마지막에 불러옴)
+├─ PRD.md                 요구사항 문서
+└─ CLAUDE.md              이 문서
+```
+JS는 `import` 없이 일반 `<script>`로 불러옵니다(파일 더블클릭 실행 시 모듈은 브라우저가 막기 때문). 그래서 **`todo.html`의 script 순서가 중요**합니다.
+
+## 4. 수정 가이드 (무엇을 바꾸려면 어느 파일?)
+| 바꾸고 싶은 것 | 파일 | 위치 |
+|---|---|---|
+| 달마다 바뀌는 배경·카드·날짜 칸·월 제목 색 | `css/months.css` | `body[data-month="숫자"]` 블록 |
+| 카드가 어두운 달의 글자색 | `css/months.css` | 그 달 블록에 `--on-card`, `--on-card-muted`, `--day-title` 추가 (12월 참고) |
+| 선, 잉크, 오늘 동그라미 색 | `css/base.css` | `:root`의 `--line`, `--ink`, `--today` |
+| 할일 펜 색 + 형광펜 색 5종 | `css/base.css` | `--blue` / `--blue-bg` 등 |
+| 요일 글자색 (일·토·평일) | `css/base.css` | `--sun-text`, `--sat-text`, `--weekday-text` |
+| 글꼴 (필기체·세리프·손글씨) | `todo.html` + `css/base.css` | Google Fonts 링크, `--script` `--serif` `--hand` `--body` |
+| 날짜 칸 높이, 날짜 숫자, 제목 크기 | `css/calendar.css` | `.day-cell`, `.day-num`, `.cal-header h1 strong` |
+| 달력 칸 형광펜 할일 모양 | `css/calendar.css` | `.preview` |
+| 상세 할일 글씨, 체크 네모, 메모 | `css/day.css` | `.todo-text`, `.check`, `.todo-detail` |
+| 작은 화면 배치 | `css/responsive.css` | `@media` 블록 |
+| 화면 글자(요일 SUN~SAT, TODAY, ADD, 맨 아래 로고) | `todo.html` | 해당 태그 |
+| 색상 선택지 추가/삭제 | `todo.html` + `css/base.css` | `#todoColor` 옵션, 색 변수와 `.c-색이름` 클래스 |
+| 월·요일 영어 이름, 미리보기 개수 | `js/settings.js` | `MONTH_EN`, `WEEK_EN`, `MAX_PREVIEW` |
+| 저장 방식, 저장 이름 | `js/storage.js` (+ `settings.js`의 `STORAGE_KEY`) | `loadData`, `saveData` |
+| 달력 칸에 보이는 내용, 월별 색 연결 | `js/calendar.js` | `renderCalendar()` (`body.dataset.month`) |
+| 할일 한 줄에 보이는 항목, 정렬 기준 | `js/day-list.js` | `createTodoRow()`, `sortTodos()` |
+| 수정 상자 입력칸 | `js/day-list.js` | `createEditBox()` |
+| 추가·삭제·완료 동작 | `js/todo-actions.js` | `addTodo`, `deleteTodo`, `toggleTodo` |
+| 버튼 연결, 첫 화면 | `js/main.js` | 이벤트 연결 부분 |
+
+색은 직접 HEX를 고치거나, 색 고르기 페이지(월별 색 고르기, 플래너 테마 색 고르기)에서 고른 값을 붙여 넣으면 됩니다.
+
+새 항목(예: "장소")을 추가할 때는 **todo.html(입력칸) → settings.js(요소 찾기) → todo-actions.js(addTodo에 저장) → day-list.js(화면 표시·수정 상자)** 순서로 고칩니다.
+
+## 5. 화면 구성
+| 담당 JS | 요소 (id) | 설명 |
+|---|---|---|
+| calendar.js | `#monthTitle`, `#prevBtn`, `#nextBtn`, `#todayBtn` | 상단 바 |
+| calendar.js | `#calendarGrid` | JS가 날짜 칸 42개를 채움 |
+| day-list.js | `#dayTitle`, `#backBtn` | 상단 바 |
+| day-list.js | `#todoForm` (`#todoText`, `#todoTime`, `#todoColor`, `#todoMemo`) | 추가 폼 |
+| day-list.js | `#todoList`, `#emptyMsg`, `#dayStats` | 한 줄씩 목록, 빈 안내, 통계 |
+
+날짜를 고르면 `body`에 `has-day` 클래스가 붙어 할일 영역이 보입니다. 주소 해시(`#2026-12-09`)가 기준이며 `hashchange` 이벤트로 처리합니다. 작은 화면(900px 이하)에서는 달력이 위, 할일이 아래에 쌓이고, 날짜를 누르면 할일로 스크롤, `▲ 달력` 버튼은 맨 위로 스크롤합니다.
+
+## 6. 디자인과 색 관리
+**디자인**: 인쇄용 미니멀 플래너. 둥근 카드, 필기체 영어 월 이름(`--script`), 세리프 대문자 요일(`--serif`), 얇은 선 격자, 손글씨 일정(`--hand`)과 형광펜 라벨, 오늘은 빨간 펜 타원.
+
+**색 변수 흐름**
+```
+base.css :root    기본값 (선·잉크·오늘·펜/형광펜·요일 글자색 + 12월과 같은 기본 배경·카드)
+   ↓ 덮어씀
+months.css        body[data-month="N"] → --bg, --card, --cell, --title (+ 어두운 달은 --on-card 등)
+   ↑ 연결
+calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 있는 달
+```
+| 변수 | 쓰이는 곳 |
+|---|---|
+| `--bg` | 페이지 배경 |
+| `--card` | 달력 카드 |
+| `--cell` | 날짜 칸, 요일 줄, 할일 쪽 카드 바탕 |
+| `--title` | 달력 필기체 월 제목 (할일 쪽 요일 제목도, `--day-title`이 없으면) |
+| `--on-card`, `--on-card-muted` | 카드 위 글자 (TODAY·‹ › 버튼 / 연도·맨 아래 로고) |
+| `--day-title` | 할일 쪽 필기체 요일 제목 (선택) |
+
+**색 고르기 페이지** (사용자에게 색을 물어볼 때 사용, 고른 값은 [복사] → 대화창에 붙여 넣기)
+- 월별 색 고르기: https://claude.ai/artifact/SzzZmy27DSoiAZEGCLXPUr (1~12월 배경·카드·칸·제목)
+- 플래너 테마 색 고르기: https://claude.ai/artifact/YMrqrv3BaugqEBVY9Dt5LV (선·잉크·오늘·형광펜)
+- 지금 적용된 색 표는 PRD.md 7.1절(월별), 7.2절(고정). 현재 months.css에는 12월 블록만 있고 1~11월은 base.css 기본 그레이지
+
+## 7. 함수 목록
+| 파일 | 함수 | 하는 일 |
+|---|---|---|
+| storage.js | `loadData()` / `saveData()` | localStorage 읽기 / 쓰기 |
+| storage.js | `getTodos(dateKey)` | 그 날짜 할일 배열 (없으면 빈 배열) |
+| date-utils.js | `toDateKey(date)` | Date → `"YYYY-MM-DD"` |
+| date-utils.js | `parseDateKey(key)` | `"YYYY-MM-DD"` → Date |
+| calendar.js | `renderCalendar()` | 현재 연·월의 42칸 그리기 + `body.dataset.month` 설정(월별 색) |
+| calendar.js | `setTitle(el, 큰글자, 작은글자)` | 필기체 제목 + 작은 글자 채우기 |
+| calendar.js | `changeMonth(step)` / `goToday()` | 달 이동 / 오늘로 |
+| calendar.js | `openDay(key)` / `backToCalendar()` | 주소 해시 바꾸기 |
+| calendar.js | `handleRoute()` | 해시를 읽고 알맞은 화면 표시 |
+| day-list.js | `renderDayList()` | 정렬 후 한 줄씩 그리기 |
+| day-list.js | `createTodoRow(todo)` | 한 줄(+펼침 영역) 요소 만들기 |
+| todo-actions.js | `addTodo` / `toggleTodo` / `updateTodo` / `deleteTodo` | 할일 CRUD |
+| todo-actions.js | `toggleExpand(id)` | 한 줄 펼치기/접기 |
+| todo-actions.js | `refresh()` | 저장 + 달력·상세 다시 그리기 |
+
+## 8. 코딩 규칙
+- 모든 코드에 한글 주석, 초보자가 읽기 쉬운 이름 사용
+- 사용자 입력은 `textContent`로만 화면에 넣기 (`innerHTML`에 입력값 금지)
+- 데이터를 바꾼 뒤에는 반드시 `refresh()` 호출
+- 색상은 `css/base.css` `:root` 변수와 `css/months.css`로만 관리 (다른 CSS 안에 HEX 직접 쓰지 않기)
+- 새 달 색이 어두우면 카드 위 글자가 보이는지 꼭 확인하고 `--on-card` 등을 지정
+- 사용자가 색을 골라야 할 때는 색 고르기 페이지를 만들어 보여주고 확인받기
+- 새 JS 파일을 만들면 `todo.html`에서 `main.js` 위에 추가
+- 날짜는 항상 날짜 키 문자열로 주고받기 (시간대 오류 방지)
+
+## 9. 현재 한계와 다음 단계 (TODO)
+- 주간 보기(시간 칸) 없음 → 2단계
+- 반복 일정, 알림 없음
+- 예전 todo 앱 데이터(localStorage `todo-app-items`)는 옮기지 않음 (사용자 결정)
+- 선·잉크·오늘·형광펜 색은 추천 색 사용 중 (원하면 플래너 테마 색 고르기로 변경)
+- PC의 파일을 직접 고친 경우가 있으므로, 덮어쓰기 전에 PC 버전과 비교할 것

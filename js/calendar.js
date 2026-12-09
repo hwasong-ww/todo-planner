@@ -1,0 +1,135 @@
+/*
+  캘린더형 할일 앱 - 달력 화면 (calendar.js)
+  하는 일: 월 달력 42칸 그리기, 달 이동, 오늘로 이동, 화면 전환(주소 #날짜)
+  수정 예: 달력 칸 안에 보이는 내용 → renderCalendar()
+*/
+
+// ===== 3) 달력 화면 그리기 =====
+
+// 제목을 "큰 글자 + 작은 글자" 두 부분으로 채우기 (예: <strong>December</strong>2026)
+function setTitle(el, boldText, lightText) {
+  el.innerHTML = "";
+  const strong = document.createElement("strong");
+  strong.textContent = boldText;
+  el.append(strong, lightText);   // 문자열은 글자 그대로 붙음
+}
+
+// 현재 viewYear, viewMonth 달력을 42칸(6주)으로 그림
+function renderCalendar() {
+  setTitle(monthTitle, MONTH_EN[viewMonth], `${viewYear}`);
+  // 지금 보고 있는 달 번호를 body에 붙임 → css/months.css 의 그 달 색이 적용됨
+  document.body.dataset.month = viewMonth + 1;   // 필기체 "December" + 작은 "2026"
+  calendarGrid.innerHTML = "";
+
+  const todayKey = toDateKey(new Date());
+  const firstDay = new Date(viewYear, viewMonth, 1);
+  // 달력 첫 칸 = 1일이 속한 주의 일요일 (1일 요일만큼 앞으로)
+  const start = new Date(viewYear, viewMonth, 1 - firstDay.getDay());
+
+  for (let i = 0; i < 42; i++) {
+    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const key = toDateKey(date);
+
+    // 날짜 칸 만들기
+    const cell = document.createElement("div");
+    cell.className = "day-cell";
+    if (date.getMonth() !== viewMonth) cell.classList.add("other-month"); // 앞뒤 달
+    if (date.getDay() === 0) cell.classList.add("sun");
+    if (date.getDay() === 6) cell.classList.add("sat");
+    if (key === todayKey) cell.classList.add("today");
+    if (key === selectedKey) cell.classList.add("selected");
+
+    // 날짜 숫자
+    const num = document.createElement("span");
+    num.className = "day-num";
+    num.textContent = date.getDate();
+    cell.appendChild(num);
+
+    // 할일 미리보기 (시간순 최대 3개 + "+N개")
+    const todos = sortTodos(getTodos(key));
+    todos.slice(0, MAX_PREVIEW).forEach((todo) => {
+      const p = document.createElement("div");
+      p.className = `preview c-${todo.color}` + (todo.done ? " done" : "");
+      p.textContent = todo.text;
+      cell.appendChild(p);
+    });
+    if (todos.length > MAX_PREVIEW) {
+      const more = document.createElement("div");
+      more.className = "more";
+      more.textContent = `+${todos.length - MAX_PREVIEW}개`;
+      cell.appendChild(more);
+    }
+
+    // 칸 클릭 → 그 날짜 상세 화면 열기
+    cell.addEventListener("click", () => openDay(key));
+    calendarGrid.appendChild(cell);
+  }
+}
+
+// 달 이동 (step: -1 이전 달, +1 다음 달)
+function changeMonth(step) {
+  viewMonth += step;
+  // 0보다 작거나 11보다 크면 연도를 넘김
+  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  renderCalendar();
+}
+
+// 오늘이 있는 달로 이동하고 오늘 날짜 열기
+function goToday() {
+  openDay(toDateKey(new Date()));
+}
+
+
+// ===== 4) 화면 전환 =====
+// 주소 끝의 #2026-12-09 를 기준으로 화면을 정합니다.
+// 이렇게 하면 브라우저 뒤로가기 버튼으로도 달력에 돌아갈 수 있어요.
+
+// 날짜 열기: 주소만 바꾸면 hashchange 이벤트가 handleRoute()를 부름
+function openDay(key) {
+  if (location.hash === "#" + key) {
+    handleRoute();          // 같은 날짜를 다시 누른 경우 직접 호출
+  } else {
+    openedFromCalendar = true;
+    location.hash = key;
+  }
+}
+
+// 달력으로 돌아가기: 작은 화면에서 "▲ 달력" 버튼을 누르면 달력이 있는 맨 위로 스크롤
+function backToCalendar() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// 주소의 #날짜를 읽고 알맞은 화면 보여주기
+function handleRoute() {
+  const key = location.hash.slice(1);       // 맨 앞 "#" 빼기
+  const date = parseDateKey(key);
+
+  if (date) {
+    selectedKey = key;
+    openId = null;
+    editingId = null;
+    // 선택한 날짜가 있는 달로 달력 맞추기
+    viewYear = date.getFullYear();
+    viewMonth = date.getMonth();
+    document.body.classList.add("has-day");
+    // 필기체 "Wednesday" + 작은 "12월 9일 수요일"
+    setTitle(dayTitle, WEEK_EN[date.getDay()], `${date.getMonth() + 1}월 ${date.getDate()}일 ${WEEK_NAMES[date.getDay()]}요일`);
+    renderDayList();
+    if (window.innerWidth > 900) {
+      todoText.focus();               // PC: 입력칸에 바로 커서
+    } else if (openedFromCalendar) {
+      // 작은 화면: 달력 아래에 있는 할일 공책으로 부드럽게 스크롤
+      document.getElementById("dayView").scrollIntoView({ behavior: "smooth" });
+    }
+    openedFromCalendar = false;
+  } else {
+    // 날짜가 없거나 잘못된 주소 → 달력만 보기
+    selectedKey = "";
+    document.body.classList.remove("has-day");
+    dayTitle.textContent = "날짜를 선택하세요";
+  }
+  renderCalendar();
+}
+
+

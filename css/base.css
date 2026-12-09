@@ -1,0 +1,93 @@
+/*
+  캘린더형 할일 앱 - 기본 디자인 (base.css)
+  하는 일: 색 변수(:root), 글꼴, 배경, 카드 모양, 두 화면 배치, 색상 클래스
+  디자인 방향: 인쇄용 미니멀 플래너 — 그레이지 카드, 필기체 월 제목, 세리프 요일, 얇은 선 격자, 손글씨 일정
+  수정 예: 배경·카드·선·글씨 색 → :root 변수, 글꼴 → --script / --serif / --hand
+*/
+
+/* ===== 1) 색 변수: 여기만 바꾸면 전체 색이 바뀜 ===== */
+:root {
+  /* 배경·카드·날짜 칸·제목 색은 달마다 months.css 값으로 바뀝니다 (아래는 기본값) */
+  --bg: #f1efea;            /* 페이지 배경 */
+  --card: #e3e0d9;          /* 카드(종이) 배경: 그레이지 */
+  --cell: #ecEAE4;          /* 날짜 칸 배경: 카드보다 살짝 밝게 */
+  --line: #77726b;          /* 격자 선 (얇은 회갈색) */
+  --ink: #2f2d2a;           /* 손글씨·제목 잉크 */
+  --muted: #8a857d;         /* 흐린 글자 (날짜 숫자, 안내) */
+  --today: #b8372f;         /* 오늘 동그라미·포인트 (빨간 펜) */
+  --title: #2f2d2a;         /* 월 제목 필기체 색 (달마다 바뀜, months.css) */
+  --on-card: var(--ink);        /* 카드 위에 바로 놓인 글자 (버튼, 요일) */
+  --on-card-muted: var(--muted);/* 카드 위 흐린 글자 (연도, 로고) */
+
+  /* 요일 글자색 (사용자 선택, 2026-12-09) */
+  --sun-text: #AB2A2C;      /* 일요일 */
+  --sat-text: #5470A8;      /* 토요일 */
+  --weekday-text: #1D1D1F;  /* 평일 (월~금) */
+
+  /* 할일 색 5종: 진한 펜 색(글자·막대) + 연한 형광펜 색(달력 칸 배경) */
+  --blue: #4a6391;   --blue-bg: #dfe6f2;
+  --red: #b8372f;    --red-bg: #f4dcd9;
+  --green: #55704c;  --green-bg: #dde8d8;
+  --yellow: #9a7a2a; --yellow-bg: #f3eacb;
+  --purple: #6f5687; --purple-bg: #e8e0ef;
+
+  /* 글꼴 (인터넷이 없으면 기본 글꼴로 보임) */
+  --script: "Pinyon Script", "Great Vibes", cursive;          /* 월 제목 필기체 */
+  --serif: "Cormorant Garamond", "Gowun Batang", serif;       /* 요일·숫자·버튼 */
+  --hand: "Nanum Pen Script", "Gaegu", cursive;               /* 손글씨 일정 */
+  --body: "Gowun Batang", "Batang", serif;                    /* 한글 본문 */
+}
+
+/* ===== 2) 기본 레이아웃 ===== */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-variant-numeric: lining-nums;   /* 세리프 숫자를 반듯한 높이로 */
+  transition: background-color 0.4s;   /* 달을 넘길 때 배경색이 부드럽게 바뀜 */
+}
+
+/* PC: 달력(왼쪽, 넓게) + 할일(오른쪽)을 나란히 */
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  min-height: 100vh;
+  align-items: start;
+  align-content: start;         /* 남는 세로 공간을 카드 사이에 벌리지 않기 */
+}
+
+/* 두 화면 공통: 둥근 그레이지 카드 (인쇄한 플래너 한 장) */
+.calendar-view,
+.day-view {
+  background: var(--card);
+  border-radius: 22px;
+  padding: 28px 30px 22px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(40, 35, 25, 0.08);
+  transition: background-color 0.4s;
+}
+
+button { font-family: inherit; cursor: pointer; color: inherit; }
+
+/* 카드 맨 아래 작은 로고 글씨 */
+.card-foot {
+  margin-top: 18px;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: var(--on-card-muted);
+}
+
+/* ===== 색상 클래스: 달력 미리보기, 할일 줄, 체크에서 함께 사용 (펜 색 + 형광펜 색) ===== */
+.c-blue   { --c: var(--blue);   --c-bg: var(--blue-bg); }
+.c-red    { --c: var(--red);    --c-bg: var(--red-bg); }
+.c-green  { --c: var(--green);  --c-bg: var(--green-bg); }
+.c-yellow { --c: var(--yellow); --c-bg: var(--yellow-bg); }
+.c-purple { --c: var(--purple); --c-bg: var(--purple-bg); }

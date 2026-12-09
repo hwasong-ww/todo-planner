@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!--
+  캘린더형 할일 관리 앱 - 메인 HTML
+  실행 방법: 이 파일을 더블클릭해서 Chrome/Edge로 열기 (서버, 설치 필요 없음)
+  파일 구성 (어디를 고칠지는 CLAUDE.md 의 "수정 가이드" 참고)
+    todo.html          화면 구조 (이 파일)
+    css/base.css       색 변수, 기본 배치      css/calendar.css   달력 화면
+    css/day.css        날짜 상세 화면          css/months.css     월별 색
+    css/responsive.css 휴대폰 화면
+    js/settings.js     설정·상태 변수          js/storage.js      저장
+    js/date-utils.js   날짜 계산               js/calendar.js     달력 그리기·화면 전환
+    js/day-list.js     한 줄씩 목록 그리기     js/todo-actions.js 추가·체크·수정·삭제
+    js/main.js         시작
+  화면 2개: ① 달력 화면(#calendarView)  ② 날짜 상세 화면(#dayView)
+  PC에서는 두 화면이 나란히, 휴대폰에서는 하나씩 전환됩니다.
+-->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <!-- 휴대폰에서도 화면 크기에 맞게 보이도록 설정 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>캘린더 할일</title>
+  <!-- 필기체·세리프·손글씨 글꼴 (Google Fonts, 인터넷이 없으면 기본 글꼴로 보임) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:wght@500;600&family=Nanum+Pen+Script&family=Gowun+Batang&display=swap">
+  <!-- 디자인 파일: 순서 중요 (공통 → 화면별 → 반응형) -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/calendar.css">
+  <link rel="stylesheet" href="css/day.css">
+  <link rel="stylesheet" href="css/months.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ==================== ① 달력 화면 ==================== -->
+    <section id="calendarView" class="calendar-view">
+      <!-- 상단 바: 이전 달, 제목, 다음 달, 오늘 -->
+      <!-- 상단: 가운데 필기체 월 이름(December) + 연도, 오른쪽 위 ‹ TODAY › 버튼 -->
+      <header class="cal-header">
+        <h1 id="monthTitle"><strong>December</strong>2026</h1>
+        <div class="nav-group">
+          <button type="button" id="prevBtn" class="nav-btn" title="이전 달">‹</button>
+          <button type="button" id="todayBtn" class="today-btn">TODAY</button>
+          <button type="button" id="nextBtn" class="nav-btn" title="다음 달">›</button>
+        </div>
+      </header>
+
+      <!-- 요일 머리줄 -->
+      <div class="weekdays">
+        <div class="sun">SUN</div><div>MON</div><div>TUES</div><div>WED</div>
+        <div>THURS</div><div>FRI</div><div class="sat">SAT</div>
+      </div>
+
+      <!-- 날짜 칸 42개(6주×7일)를 JS가 채워 넣는 곳 -->
+      <div id="calendarGrid" class="calendar-grid"></div>
+
+      <!-- 카드 아래 작은 글씨 (지워도 됨) -->
+      <p class="card-foot">MY TO-DO PLANNER</p>
+    </section>
+
+    <!-- ==================== ② 날짜 상세 화면 ==================== -->
+    <section id="dayView" class="day-view">
+      <!-- 상단 바: 뒤로가기 + 날짜 제목 -->
+      <header class="day-header">
+        <button type="button" id="backBtn" class="back-btn">▲ 달력</button>
+        <!-- 제목: 필기체 "Wednesday" + 작은 "12월 9일" (JS가 채움) -->
+        <h2 id="dayTitle">날짜를 선택하세요</h2>
+      </header>
+
+      <!-- 날짜를 고르기 전 안내 (PC 화면 오른쪽에 보임) -->
+      <p id="noDayMsg" class="no-day-msg">달력에서 날짜를 누르면<br>그날의 할일이 여기에 적혀요</p>
+
+      <!-- 날짜를 고른 뒤 보이는 영역 -->
+      <div id="dayContent" class="day-content">
+        <!-- 할일 추가 폼 -->
+        <form id="todoForm" class="todo-form" autocomplete="off">
+          <input id="todoText" type="text" placeholder="할일을 입력하세요" maxlength="100" required>
+          <div class="form-row">
+            <input id="todoTime" type="time" title="시간 (선택)">
+            <!-- 색상 선택: value는 CSS 클래스 이름과 맞춤 -->
+            <select id="todoColor" title="색상">
+              <option value="blue">파랑 펜</option>
+              <option value="red">빨강 펜</option>
+              <option value="green">초록 펜</option>
+              <option value="yellow">노랑 펜</option>
+              <option value="purple">보라 펜</option>
+            </select>
+            <button type="submit" class="add-btn">ADD</button>
+          </div>
+          <textarea id="todoMemo" rows="2" placeholder="메모 (선택)"></textarea>
+        </form>
+
+        <!-- 할일 목록: 한 줄씩, JS가 채움 -->
+        <ul id="todoList" class="todo-list"></ul>
+        <p id="emptyMsg" class="empty-msg">이 날은 할일이 없어요.</p>
+
+        <!-- 하단 통계 -->
+        <footer id="dayStats" class="day-stats">완료 0 / 전체 0</footer>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 동작 스크립트: 순서 중요! 위 파일의 변수·함수를 아래 파일이 사용합니다 -->
+  <script src="js/settings.js"></script>      <!-- 1. 설정·상태 (가장 먼저) -->
+  <script src="js/storage.js"></script>       <!-- 2. 저장 -->
+  <script src="js/date-utils.js"></script>    <!-- 3. 날짜 계산 -->
+  <script src="js/calendar.js"></script>      <!-- 4. 달력·화면 전환 -->
+  <script src="js/day-list.js"></script>      <!-- 5. 상세 목록 -->
+  <script src="js/todo-actions.js"></script>  <!-- 6. 할일 기능 -->
+  <script src="js/main.js"></script>          <!-- 7. 시작 (가장 마지막) -->
+</body>
+</html>
