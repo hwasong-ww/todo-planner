@@ -137,3 +137,14 @@
 }
 .preview.done { text-decoration: line-through; opacity: 0.5; }   /* 완료: 줄 긋고 흐리게 */
 .more { font-family: var(--serif); font-size: 0.8rem; color: var(--muted); padding-left: 2px; }
+
+/* ----- 일기 표시: 일기가 있는 날 칸 오른쪽 위의 작은 펜 (js/calendar.js) ----- */
+.day-cell { position: relative; }   /* 펜 표시를 칸 안 오른쪽 위에 놓기 위한 기준 */
+.diary-mark {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-size: 0.9rem;
+  line-height: 1;
+  color: var(--muted);
+}

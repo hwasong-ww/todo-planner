@@ -17,8 +17,14 @@ const todoMemo = document.getElementById("todoMemo");
 const todoList = document.getElementById("todoList");
 const emptyMsg = document.getElementById("emptyMsg");
 const dayStats = document.getElementById("dayStats");
+// 일기 칸 (js/diary.js 에서 사용)
+const diaryTitle = document.getElementById("diaryTitle");
+const diaryBody = document.getElementById("diaryBody");
+const diaryStatus = document.getElementById("diaryStatus");
+const diaryDeleteBtn = document.getElementById("diaryDeleteBtn");
 
 const STORAGE_KEY = "calendarTodos";   // localStorage 저장 이름
+const DIARY_KEY = "calendarDiary";    // 일기 저장 이름 (할일과 따로 저장)
 const WEEK_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
 // 영어 이름: 필기체 제목에 사용 (달력 "December", 상세 "Wednesday")
 const MONTH_EN = ["January", "February", "March", "April", "May", "June",
@@ -28,6 +34,7 @@ const MAX_PREVIEW = 3;                  // 달력 칸에 보여줄 할일 최대
 
 // ----- 상태 변수 (지금 화면이 어떤 상태인지 기억) -----
 let data = {};               // 전체 할일 데이터 (날짜 키 → 배열)
+let diary = {};              // 전체 일기 데이터 (날짜 키 → { title, body, updatedAt })
 let viewYear = 0;            // 달력에 보이는 연도
 let viewMonth = 0;           // 달력에 보이는 달 (0 = 1월, 11 = 12월. JS Date 규칙)
 let selectedKey = "";        // 상세 화면에서 보고 있는 날짜 키 ("" = 선택 안 함)

@@ -45,6 +45,15 @@ function renderCalendar() {
     num.textContent = date.getDate();
     cell.appendChild(num);
 
+    // 일기가 있는 날: 오른쪽 위에 작은 펜 표시 (F-17)
+    if (getDiary(key)) {
+      const mark = document.createElement("span");
+      mark.className = "diary-mark";
+      mark.textContent = "✎";
+      mark.title = "일기 있음";
+      cell.appendChild(mark);
+    }
+
     // 할일 미리보기 (시간순 최대 3개 + "+N개")
     const todos = sortTodos(getTodos(key));
     todos.slice(0, MAX_PREVIEW).forEach((todo) => {
@@ -116,6 +125,7 @@ function handleRoute() {
     // 필기체 "Wednesday" + 작은 "12월 9일 수요일"
     setTitle(dayTitle, WEEK_EN[date.getDay()], `${date.getMonth() + 1}월 ${date.getDate()}일 ${WEEK_NAMES[date.getDay()]}요일`);
     renderDayList();
+    renderDiary();                    // 그날 일기 채우기 (js/diary.js)
     if (window.innerWidth > 900) {
       todoText.focus();               // PC: 입력칸에 바로 커서
     } else if (openedFromCalendar) {

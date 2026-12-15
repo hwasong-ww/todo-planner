@@ -182,3 +182,62 @@ body.has-day .no-day-msg { display: none; }
 
 /* 수정 상자 */
 .edit-box { display: flex; flex-direction: column; gap: 6px; }
+
+/* ----- 일기 (js/diary.js): 할일 아래, 줄 노트 위에 손글씨 ----- */
+.diary-box {
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.diary-head {                   /* "DIARY" 작은 세리프 제목 */
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  color: var(--muted);
+}
+#diaryTitle {                   /* 일기 제목: 밑줄 하나 + 손글씨 */
+  padding: 6px 2px;
+  border: none;
+  border-bottom: 1px solid rgba(119, 114, 107, 0.45);
+  background: transparent;
+  font-family: var(--hand);
+  font-size: 1.5rem;
+  color: var(--ink);
+}
+#diaryBody {                    /* 일기 본문: 줄 노트처럼 가로줄을 깔고 손글씨 */
+  --row: 2rem;                  /* 한 줄 높이 = 줄 간격 */
+  padding: 0 2px;
+  border: none;
+  background: transparent repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--row) - 1px),
+    rgba(119, 114, 107, 0.35) calc(var(--row) - 1px),
+    rgba(119, 114, 107, 0.35) var(--row)
+  );
+  background-attachment: local; /* 스크롤해도 줄이 글자와 같이 움직임 */
+  font-family: var(--hand);
+  font-size: 1.4rem;
+  line-height: var(--row);
+  color: var(--ink);
+  resize: vertical;
+}
+#diaryTitle:focus, #diaryBody:focus { outline: none; }
+#diaryTitle:focus { border-bottom-color: var(--ink); }
+
+.diary-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.diary-status { font-family: var(--serif); font-size: 0.85rem; letter-spacing: 0.05em; color: var(--muted); }
+.diary-foot .del-btn {          /* 할일 삭제 버튼과 같은 빨간 펜 테두리 */
+  border: 1px solid var(--today);
+  color: var(--today);
+  background: transparent;
+  border-radius: 6px;
+  padding: 3px 12px;
+  font-family: var(--body);
+  font-size: 0.85rem;
+}

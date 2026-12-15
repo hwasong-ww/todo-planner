@@ -9,8 +9,10 @@
 // 공통: 저장하고 달력·상세를 모두 다시 그림
 function refresh() {
   saveData();
+  saveDiary();
   renderCalendar();
   renderDayList();
+  renderDiary();
 }
 
 // [추가]
