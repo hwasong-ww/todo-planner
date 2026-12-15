@@ -2,6 +2,7 @@
   캘린더형 할일 앱 - 데이터 저장 (storage.js)
   하는 일: localStorage에 할일 데이터를 읽고 쓰기
   데이터 모양: { "2026-12-09": [ { id, text, time, color, memo, done } ] }
+  일기 모양:   { "2026-12-09": { title, body, updatedAt } }  (키 calendarDiary, 할일과 따로)
   수정 예: 저장 방식을 바꾸려면 이 파일만 고치면 됩니다.
 */
 
@@ -37,3 +38,28 @@ function newId() {
 }
 
 
+
+
+// ===== 2) 일기 저장/불러오기 (할일과 다른 이름 DIARY_KEY 로 저장) =====
+
+// localStorage에서 일기 불러오기 (없거나 깨졌으면 빈 객체)
+function loadDiary() {
+  try {
+    diary = JSON.parse(localStorage.getItem(DIARY_KEY)) || {};
+  } catch (e) {
+    diary = {};
+  }
+}
+
+// localStorage에 일기 저장하기 (제목·본문이 모두 빈 날짜는 지움)
+function saveDiary() {
+  for (const key in diary) {
+    if (!diary[key].title && !diary[key].body) delete diary[key];
+  }
+  localStorage.setItem(DIARY_KEY, JSON.stringify(diary));
+}
+
+// 그 날짜의 일기 가져오기 (없으면 null)
+function getDiary(key) {
+  return diary[key] || null;
+}

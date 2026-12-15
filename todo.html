@@ -10,6 +10,7 @@
     js/settings.js     설정·상태 변수          js/storage.js      저장
     js/date-utils.js   날짜 계산               js/calendar.js     달력 그리기·화면 전환
     js/day-list.js     한 줄씩 목록 그리기     js/todo-actions.js 추가·체크·수정·삭제
+    js/diary.js        날짜별 일기
     js/main.js         시작
   화면 2개: ① 달력 화면(#calendarView)  ② 날짜 상세 화면(#dayView)
   PC에서는 두 화면이 나란히, 휴대폰에서는 하나씩 전환됩니다.
@@ -70,7 +71,7 @@
       </header>
 
       <!-- 날짜를 고르기 전 안내 (PC 화면 오른쪽에 보임) -->
-      <p id="noDayMsg" class="no-day-msg">달력에서 날짜를 누르면<br>그날의 할일이 여기에 적혀요</p>
+      <p id="noDayMsg" class="no-day-msg">달력에서 날짜를 누르면<br>그날의 할일과 일기가 여기에 적혀요</p>
 
       <!-- 날짜를 고른 뒤 보이는 영역 -->
       <div id="dayContent" class="day-content">
@@ -98,6 +99,18 @@
 
         <!-- 하단 통계 -->
         <footer id="dayStats" class="day-stats">완료 0 / 전체 0</footer>
+
+        <!-- 일기: 날짜마다 1편. 입력하면 바로 자동 저장 (js/diary.js) -->
+        <div id="diaryBox" class="diary-box">
+          <h3 class="diary-head">DIARY</h3>
+          <input id="diaryTitle" type="text" placeholder="오늘의 제목 (선택)" maxlength="50">
+          <textarea id="diaryBody" rows="8" placeholder="오늘 하루를 적어 보세요"></textarea>
+          <div class="diary-foot">
+            <!-- 저장 상태 안내 ("저장됨 오후 3:20") -->
+            <span id="diaryStatus" class="diary-status"></span>
+            <button type="button" id="diaryDeleteBtn" class="del-btn">일기 지우기</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -110,6 +123,7 @@
   <script src="js/calendar.js"></script>      <!-- 4. 달력·화면 전환 -->
   <script src="js/day-list.js"></script>      <!-- 5. 상세 목록 -->
   <script src="js/todo-actions.js"></script>  <!-- 6. 할일 기능 -->
-  <script src="js/main.js"></script>          <!-- 7. 시작 (가장 마지막) -->
+  <script src="js/diary.js"></script>         <!-- 7. 일기 -->
+  <script src="js/main.js"></script>          <!-- 8. 시작 (가장 마지막) -->
 </body>
 </html>

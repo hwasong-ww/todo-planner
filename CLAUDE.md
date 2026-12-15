@@ -5,7 +5,7 @@
 ## 1. 실행 환경
 - 브라우저: 최신 Chrome / Edge (Windows PC: `C:\AIService\todo\`)
 - 실행: `todo.html` 더블클릭. 서버, Node.js, 설치 필요 없음
-- 저장: 브라우저 localStorage (키 `calendarTodos`). 다른 브라우저와는 공유되지 않음
+- 저장: 브라우저 localStorage (할일 키 `calendarTodos`, 일기 키 `calendarDiary`). 다른 브라우저와는 공유되지 않음
 - 외부 라이브러리: 사용 금지
 
 ## 2. 요구사항
@@ -29,6 +29,7 @@ todo\
 │  ├─ calendar.js         달력 그리기, 달 이동, 화면 전환(#날짜)
 │  ├─ day-list.js         상세 목록 한 줄씩 그리기, 수정 상자
 │  ├─ todo-actions.js     추가·완료·수정·삭제·펼치기
+│  ├─ diary.js            날짜별 일기: 채우기, 자동 저장, 지우기
 │  └─ main.js             이벤트 연결, 시작 (항상 마지막에 불러옴)
 ├─ PRD.md                 요구사항 문서
 └─ CLAUDE.md              이 문서
@@ -57,6 +58,9 @@ JS는 `import` 없이 일반 `<script>`로 불러옵니다(파일 더블클릭 �
 | 수정 상자 입력칸 | `js/day-list.js` | `createEditBox()` |
 | 추가·삭제·완료 동작 | `js/todo-actions.js` | `addTodo`, `deleteTodo`, `toggleTodo` |
 | 버튼 연결, 첫 화면 | `js/main.js` | 이벤트 연결 부분 |
+| 일기 입력칸(제목·본문) | `todo.html` + `css/day.css` | `#diaryBox`, day.css 맨 아래 "일기" 부분 |
+| 일기 저장·지우기 동작 | `js/diary.js` (+ `storage.js`의 `loadDiary`·`saveDiary`) | `saveDiaryEntry`, `deleteDiary` |
+| 달력 칸 일기 표시(✎) | `js/calendar.js` + `css/calendar.css` | `renderCalendar()`, `.diary-mark` |
 
 색은 직접 HEX를 고치거나, 색 고르기 페이지(월별 색 고르기, 플래너 테마 색 고르기)에서 고른 값을 붙여 넣으면 됩니다.
 
@@ -70,6 +74,7 @@ JS는 `import` 없이 일반 `<script>`로 불러옵니다(파일 더블클릭 �
 | day-list.js | `#dayTitle`, `#backBtn` | 상단 바 |
 | day-list.js | `#todoForm` (`#todoText`, `#todoTime`, `#todoColor`, `#todoMemo`) | 추가 폼 |
 | day-list.js | `#todoList`, `#emptyMsg`, `#dayStats` | 한 줄씩 목록, 빈 안내, 통계 |
+| diary.js | `#diaryBox` (`#diaryTitle`, `#diaryBody`, `#diaryStatus`, `#diaryDeleteBtn`) | 할일 아래 일기 칸 (날짜마다 1편) |
 
 날짜를 고르면 `body`에 `has-day` 클래스가 붙어 할일 영역이 보입니다. 주소 해시(`#2026-12-09`)가 기준이며 `hashchange` 이벤트로 처리합니다. 작은 화면(900px 이하)에서는 달력이 위, 할일이 아래에 쌓이고, 날짜를 누르면 할일로 스크롤, `▲ 달력` 버튼은 맨 위로 스크롤합니다.
 
@@ -103,6 +108,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 |---|---|---|
 | storage.js | `loadData()` / `saveData()` | localStorage 읽기 / 쓰기 |
 | storage.js | `getTodos(dateKey)` | 그 날짜 할일 배열 (없으면 빈 배열) |
+| storage.js | `loadDiary()` / `saveDiary()` / `getDiary(dateKey)` | 일기 읽기 / 쓰기(빈 일기 삭제) / 그 날짜 일기(없으면 null) |
 | date-utils.js | `toDateKey(date)` | Date → `"YYYY-MM-DD"` |
 | date-utils.js | `parseDateKey(key)` | `"YYYY-MM-DD"` → Date |
 | calendar.js | `renderCalendar()` | 현재 연·월의 42칸 그리기 + `body.dataset.month` 설정(월별 색) |
@@ -114,12 +120,15 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 | day-list.js | `createTodoRow(todo)` | 한 줄(+펼침 영역) 요소 만들기 |
 | todo-actions.js | `addTodo` / `toggleTodo` / `updateTodo` / `deleteTodo` | 할일 CRUD |
 | todo-actions.js | `toggleExpand(id)` | 한 줄 펼치기/접기 |
-| todo-actions.js | `refresh()` | 저장 + 달력·상세 다시 그리기 |
+| todo-actions.js | `refresh()` | 할일·일기 저장 + 달력·상세·일기 다시 그리기 |
+| diary.js | `renderDiary()` | 선택한 날짜의 일기를 입력칸에 채우기 |
+| diary.js | `saveDiaryEntry()` | 입력할 때마다 자동 저장 (✎ 표시가 바뀔 때만 달력 다시 그림) |
+| diary.js | `deleteDiary()` | 확인 후 그날 일기 지우기 |
 
 ## 8. 코딩 규칙
 - 모든 코드에 한글 주석, 초보자가 읽기 쉬운 이름 사용
 - 사용자 입력은 `textContent`로만 화면에 넣기 (`innerHTML`에 입력값 금지)
-- 데이터를 바꾼 뒤에는 반드시 `refresh()` 호출
+- 데이터를 바꾼 뒤에는 반드시 `refresh()` 호출 (예외: 일기 자동 저장 `saveDiaryEntry()`는 입력칸을 다시 그리면 커서가 사라지므로 저장만 하고 필요할 때만 달력을 다시 그림)
 - 색상은 `css/base.css` `:root` 변수와 `css/months.css`로만 관리 (다른 CSS 안에 HEX 직접 쓰지 않기)
 - 새 달 색이 어두우면 카드 위 글자가 보이는지 꼭 확인하고 `--on-card` 등을 지정
 - 사용자가 색을 골라야 할 때는 색 고르기 페이지를 만들어 보여주고 확인받기
@@ -129,6 +138,8 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 ## 9. 현재 한계와 다음 단계 (TODO)
 - 주간 보기(시간 칸) 없음 → 2단계
 - 반복 일정, 알림 없음
+- 일기는 Notion과 연결하지 않음, 예전 Notion 일기도 옮기지 않음 (사용자 결정, PRD UR-15·16)
+- 일기 백업(JSON 내보내기/불러오기) 없음. 저장소가 공개이므로 일기·백업 파일은 커밋 금지
 - 예전 todo 앱 데이터(localStorage `todo-app-items`)는 옮기지 않음 (사용자 결정)
 - 선·잉크·오늘·형광펜 색은 추천 색 사용 중 (원하면 플래너 테마 색 고르기로 변경)
 - PC의 파일을 직접 고친 경우가 있으므로, 덮어쓰기 전에 PC 버전과 비교할 것
