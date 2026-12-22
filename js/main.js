@@ -36,7 +36,9 @@ document.querySelectorAll("#tabBar button").forEach((button) => {
       location.hash = selectedKey || "";        // 고른 날짜 화면으로 (없으면 달력만)
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (tab === "today") {
-      goToday();
+      // [오늘] 탭은 언제나 오늘 할일 (일기 화면에서 눌러도 할일로)
+      openedFromCalendar = true;
+      location.hash = toDateKey(new Date());
     } else if (tab === "diary") {
       // 일기 화면: 고른 날짜(없으면 오늘)의 일기
       openDiary(selectedKey || toDateKey(new Date()));
