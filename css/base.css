@@ -97,6 +97,10 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 body.view-money .money-view, body.view-list .list-view, body.view-diary .diary-view, body.view-diary .list-view { display: block; }
 body.view-money .day-view, body.view-list .day-view, body.view-diary .day-view { display: none; }
 
+/* 일기 화면: 달력 없이 일기 카드 + 일기 목록만 가운데 한 줄로 (UR-33) */
+body.view-diary .calendar-view { display: none; }
+body.view-diary .app { grid-template-columns: minmax(0, 640px); justify-content: center; }
+
 /* 금액 숫자: 나눔고딕 + 자릿수 맞춤 */
 .num { font-family: var(--num); font-variant-numeric: tabular-nums; }
 

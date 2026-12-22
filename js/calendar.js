@@ -168,10 +168,8 @@ function handleRoute() {
     renderDiary();
     renderCalendar();
     renderDiaryList();                // 일기 카드 아래 그달 일기 목록
-    // 작은 화면: 달력 아래 일기 카드로 스크롤
-    if (window.innerWidth <= 900 && openedFromCalendar) {
-      document.getElementById("diaryView").scrollIntoView({ behavior: "smooth" });
-    }
+    // 일기 화면에는 달력이 없으므로 맨 위부터 보여 줌 (UR-33)
+    if (openedFromCalendar) window.scrollTo({ top: 0 });
     openedFromCalendar = false;
     return;
   }

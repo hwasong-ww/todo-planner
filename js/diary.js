@@ -133,7 +133,13 @@ function renderDiaryList() {
     item.className = "diary-item";
     // 일기 화면에서 지금 쓰고 있는 날은 표시
     if (routeView === "diary" && key === selectedKey) item.classList.add("is-current");
-    item.addEventListener("click", () => openDiary(key));
+    // 일기를 쓰던 중 누르면 입력칸이 먼저 접히면서 목록이 밀려 클릭이 빗나갈 수 있음
+    // → 누르는 순간(mousedown)에는 입력칸을 그대로 두고, 클릭 때 저장(blur)한 뒤 이동
+    item.addEventListener("mousedown", (event) => event.preventDefault());
+    item.addEventListener("click", () => {
+      if (document.activeElement) document.activeElement.blur();
+      openDiary(key);
+    });
 
     // 왼쪽: 날짜 숫자 + 요일
     const day = document.createElement("span");
