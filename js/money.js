@@ -123,6 +123,8 @@ function renderMoneyList(rows) {
     dateInput.value = selectedKey.startsWith(viewMonthKey()) ? selectedKey :
                       today.startsWith(viewMonthKey()) ? today : `${viewMonthKey()}-01`;
   }
+  // 다른 기기에서 넣은 카테고리도 보이게 목록 다시 채우기 (고른 값은 유지)
+  if (document.activeElement !== document.getElementById("moneyCategory")) fillCategoryOptions();
   updateMoneyForm();
 
   // 날짜별로 묶어서 (최근 날짜 위)
@@ -159,11 +161,7 @@ function setupMoneyForm() {
   const fixedSelect = document.getElementById("moneyFixed");
   const categorySelect = document.getElementById("moneyCategory");
 
-  // 맨 앞은 "카테고리" 안내(고를 수 없음), 그다음 카테고리 12개
-  const guide = new Option("카테고리", "");
-  guide.disabled = true;
-  categorySelect.appendChild(guide);
-  MONEY_CATEGORIES.forEach((category) => categorySelect.appendChild(new Option(category, category)));
+  fillCategoryOptions();   // 고정/변동에 맞는 카테고리 목록
 
   // 결제수단: 카드 / 현금 / 계좌이체
   const paySelect = document.getElementById("moneyPay");
@@ -171,13 +169,42 @@ function setupMoneyForm() {
   paySelect.addEventListener("change", () => { moneyForm.pay = paySelect.value; });
 
   ioSelect.addEventListener("change", () => { moneyForm.io = ioSelect.value; updateMoneyForm(); });
-  fixedSelect.addEventListener("change", () => { moneyForm.fixed = fixedSelect.value === "fixed"; });
+  // 고정/변동을 바꾸면 카테고리 목록도 바뀌고, 고른 카테고리는 처음부터 다시
+  fixedSelect.addEventListener("change", () => {
+    moneyForm.fixed = fixedSelect.value === "fixed";
+    moneyForm.category = "";
+    fillCategoryOptions();
+    updateMoneyForm();
+  });
   categorySelect.addEventListener("change", () => {
     moneyForm.category = categorySelect.value;
     updateMoneyForm();
-    document.getElementById("moneyName").focus();   // 고르자마자 내용 칸으로
+    // 고르자마자 다음 칸으로: [기타]면 직접 입력 칸, 아니면 내용 칸
+    document.getElementById(moneyForm.category === CUSTOM_CATEGORY ? "moneyCustom" : "moneyName").focus();
   });
   updateMoneyForm();
+}
+
+// 직접 넣은 카테고리: 내역에 쓰인 카테고리 중 기본 목록에 없는 것 (고정/변동 따로) (UR-41)
+// ※ 따로 저장하지 않고 내역에서 찾으므로 다른 기기에도 자동으로 따라감
+function customCategories(fixed) {
+  const builtIn = MONEY_CATEGORIES.concat([EXTRA_CATEGORY]);
+  const found = money.filter((m) => !!m.fixed === fixed && m.category && !builtIn.includes(m.category))
+                     .map((m) => m.category);
+  return [...new Set(found)];
+}
+
+// 카테고리 select 채우기: 맨 앞 "카테고리" 안내(고를 수 없음) + 고정 또는 변동 목록
+// + 직접 넣은 카테고리 + 맨 끝 "기타 (직접 입력)" (UR-40·41)
+function fillCategoryOptions() {
+  const categorySelect = document.getElementById("moneyCategory");
+  categorySelect.innerHTML = "";
+  const guide = new Option("카테고리", "");
+  guide.disabled = true;
+  categorySelect.appendChild(guide);
+  const list = (moneyForm.fixed ? FIXED_CATEGORIES : VARIABLE_CATEGORIES).concat(customCategories(moneyForm.fixed));
+  list.forEach((category) => categorySelect.appendChild(new Option(category, category)));
+  categorySelect.appendChild(new Option("기타 (직접 입력)", CUSTOM_CATEGORY));
 }
 
 // select 값을 moneyForm에 맞추고, 카테고리를 골랐을 때만 내용·금액 칸 열기
@@ -187,6 +214,7 @@ function updateMoneyForm() {
   document.getElementById("moneyCategory").value = moneyForm.category;
   document.getElementById("moneyPay").value = moneyForm.pay;
   document.getElementById("moneyPay").hidden = moneyForm.io !== "out";   // 수입에는 결제수단 없음
+  document.getElementById("moneyCustomRow").hidden = moneyForm.category !== CUSTOM_CATEGORY;   // [기타]만 직접 입력
   const ready = !!moneyForm.category;
   document.getElementById("moneyName").disabled = !ready;
   document.getElementById("moneyAmount").disabled = !ready;
@@ -224,12 +252,23 @@ function addMoney(event) {
 
   money.push({
     id: newId(), date: date, io: moneyForm.io, fixed: moneyForm.fixed,
-    category: moneyForm.category, name: nameInput.value.trim(), amount: amount,
+    // [기타]면 직접 입력한 이름을 카테고리로 (비어 있으면 "기타")
+    category: moneyForm.category === CUSTOM_CATEGORY
+      ? (document.getElementById("moneyCustom").value.trim() || CUSTOM_CATEGORY) : moneyForm.category,
+    name: nameInput.value.trim(), amount: amount,
     pay: moneyForm.io === "out" ? moneyForm.pay : "",   // 지출만 결제수단 기억
     recurring_id: null, extra_item_id: null,
   });
   nameInput.value = "";
   amountInput.value = "";
+  // 직접 넣은 카테고리는 바로 목록에 추가하고 그것을 골라 둠 (다음 입력이 편하게)
+  const customInput = document.getElementById("moneyCustom");
+  if (moneyForm.category === CUSTOM_CATEGORY && customInput.value.trim()) {
+    moneyForm.category = customInput.value.trim();
+    customInput.value = "";
+    fillCategoryOptions();
+    updateMoneyForm();
+  }
   nameInput.focus();
   refresh();
 }
