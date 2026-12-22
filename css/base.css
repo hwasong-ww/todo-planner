@@ -31,11 +31,21 @@
   --yellow: #9a7a2a; --yellow-bg: #f3eacb;
   --purple: #6f5687; --purple-bg: #e8e0ef;
 
+  /* 가계부 색 (2단계, 사용자 결정 2026-12-22): 고정비 보라 / 변동비 노랑 + 수입·지출 숫자 색 */
+  --fixed: #6F5687;    --fixed-bg: #E8E0EF;
+  --variable: #C9A65A; --variable-bg: #F3EACB;
+  --income: #3D527A;   /* 수입 금액 (남색) */
+  --expense: #8E2B25;  /* 지출 금액, 달력 칸 지출 숫자 (어두운 빨강) */
+  --trans-ink: #3D527A;/* 일기 번역문 글자 */
+  --paper: #f7f5f0;    /* 잉크색 바탕 위의 밝은 글자, 밝은 종이 */
+
   /* 글꼴 (인터넷이 없으면 기본 글꼴로 보임) */
   --script: "Pinyon Script", "Great Vibes", cursive;          /* 월 제목 필기체 */
   --serif: "Cormorant Garamond", "Gowun Batang", serif;       /* 요일·숫자·버튼 */
   --hand: "Nanum Pen Script", "Gaegu", cursive;               /* 손글씨 일정 */
   --body: "Gowun Batang", "Batang", serif;                    /* 한글 본문 */
+  --num: "Nanum Gothic", "Malgun Gothic", sans-serif;         /* 금액 숫자 (사용자 결정: 나눔고딕) */
+  --trans: "Zen Old Mincho", "Yu Mincho", serif;              /* 일기 번역문 (손글씨 글꼴엔 일본어가 없음) */
 }
 
 /* ===== 2) 기본 레이아웃 ===== */
@@ -65,7 +75,9 @@ body {
 
 /* 두 화면 공통: 둥근 그레이지 카드 (인쇄한 플래너 한 장) */
 .calendar-view,
-.day-view {
+.day-view,
+.money-view,
+.list-view {
   background: var(--card);
   border-radius: 22px;
   padding: 28px 30px 22px;
@@ -74,6 +86,15 @@ body {
 }
 
 button { font-family: inherit; cursor: pointer; color: inherit; }
+[hidden] { display: none !important; }   /* hidden 속성이 CSS display 보다 우선하도록 */
+
+/* 오른쪽 화면은 하나만: 기본 = 날짜 상세, #money = 가계부, #list = 일기 목록 */
+.money-view, .list-view { display: none; }
+body.view-money .money-view, body.view-list .list-view { display: block; }
+body.view-money .day-view, body.view-list .day-view { display: none; }
+
+/* 금액 숫자: 나눔고딕 + 자릿수 맞춤 */
+.num { font-family: var(--num); font-variant-numeric: tabular-nums; }
 
 /* 카드 맨 아래 작은 로고 글씨 */
 .card-foot {
