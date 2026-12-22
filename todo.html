@@ -24,7 +24,8 @@
 <head>
   <meta charset="UTF-8">
   <!-- 휴대폰에서도 화면 크기에 맞게 보이도록 설정 -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- viewport-fit=cover: 아이폰 아래 홈 막대 높이(safe-area)를 CSS env()로 알 수 있게 → 하단 탭 글자가 잘리지 않음 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>My Planner</title>
   <!-- 홈 화면에 추가했을 때 앱처럼 열리게 (manifest + 아이콘) -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -175,11 +176,24 @@
           <span class="m-legend fixed">고정</span><span class="m-legend variable">변동</span>
         </div>
         <form id="moneyForm" class="money-form" autocomplete="off">
-          <div class="money-form-row">
-            <input id="moneyName" type="text" placeholder="내용 (예: 점심)" maxlength="50">
-            <input id="moneyAmount" class="num" type="text" inputmode="numeric" placeholder="금액">
+          <!-- ① 먼저 고르기: 지출/수입 · 변동/고정 · 카테고리 (UR-35) -->
+          <div class="money-form-row money-selects">
+            <select id="moneyIo" title="지출/수입">
+              <option value="out">지출</option>
+              <option value="in">수입</option>
+            </select>
+            <select id="moneyFixed" title="변동/고정">
+              <option value="variable">변동</option>
+              <option value="fixed">고정</option>
+            </select>
+            <!-- 카테고리 목록은 js/money.js setupMoneyForm()이 채움 -->
+            <select id="moneyCategory" title="카테고리"></select>
           </div>
-          <div id="moneyChips" class="m-chips m-form-chips"></div>
+          <!-- ② 카테고리를 고르면 내용·금액을 쓸 수 있음 -->
+          <div class="money-form-row">
+            <input id="moneyName" type="text" placeholder="내용 (예: 점심)" maxlength="50" disabled>
+            <input id="moneyAmount" class="num" type="text" inputmode="numeric" placeholder="금액" disabled>
+          </div>
           <div class="money-form-row">
             <input id="moneyDate" type="date" title="날짜">
             <button type="submit" class="add-btn">ADD</button>

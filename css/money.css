@@ -94,10 +94,23 @@
 }
 .money-form input:focus, .money-form select:focus, .extra-add input:focus { outline: none; border-bottom-color: var(--ink); }
 #moneyName, #extraTitle, #recurringName { flex: 1; font-family: var(--hand); font-size: 1.35rem; }
+/* 가계부 추가 폼: 한 줄의 입력칸은 높이를 같게 → 밑줄이 한 선에 맞음 (UR-35) */
+.money-form-row input, .money-form-row select { box-sizing: border-box; height: 40px; line-height: normal; }
+.money-form input:disabled { opacity: 0.45; }
+/* select: 밑줄 + 작은 ▾ (그림 대신 선 두 개로 그림) */
+.money-selects select {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 18px;
+  font-family: var(--body);
+  background:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%) right 9px center / 5px 5px no-repeat,
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%) right 4px center / 5px 5px no-repeat;
+}
+.money-selects #moneyCategory { flex: 1.4; }
 #moneyAmount, #recurringAmount { width: 110px; text-align: right; font-family: var(--num); }
 #moneyDate, #extraDate { flex: 1; }
-.m-form-chips { gap: 4px 8px; }
-.m-form-chips .m-chip { min-height: 28px; padding: 0 9px; font-size: 0.8rem; }
 .m-chip-group { display: flex; flex-wrap: wrap; gap: 4px; }
 .m-day { display: flex; align-items: center; gap: 4px; font-size: 0.9rem; white-space: nowrap; }
 .m-day input { width: 48px; text-align: center; }

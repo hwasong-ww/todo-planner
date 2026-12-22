@@ -22,6 +22,7 @@ document.getElementById("diaryNextBtn").addEventListener("click", () => moveDiar
 
 // 가계부 폼 (js/money.js)
 document.getElementById("moneyForm").addEventListener("submit", addMoney);
+setupMoneyForm();   // 가계부 추가 폼 select 채우기 (js/money.js)
 document.getElementById("extraForm").addEventListener("submit", addExtra);
 document.getElementById("recurringForm").addEventListener("submit", addRecurring);
 // 가계부·일기 목록 위의 ‹ › : 달 이동 (작은 화면에서는 달력이 숨겨지므로)

@@ -8,6 +8,7 @@
 /* ===== 폭 900px 이하 (태블릿·휴대폰): 달력 위, 할일 아래 ===== */
 @media (max-width: 900px) {
   .app { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px 12px; }
+  .app { padding-top: calc(16px + env(safe-area-inset-top)); }   /* 아이폰 위 시계 줄 아래부터 */
   .side-col { gap: 18px; }
   .back-btn { display: inline-block; }        /* "▲ 달력" 버튼: 위로 스크롤 */
   .cal-header h1 strong { font-size: 3.6rem; }
