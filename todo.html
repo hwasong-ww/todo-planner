@@ -193,6 +193,10 @@
             <!-- 지출일 때만 보임: 카드 / 현금 / 계좌이체 (UR-37, 목록은 js/money.js가 채움) -->
             <select id="moneyPay" title="결제수단"></select>
           </div>
+          <!-- [기타]를 고르면 보이는 칸: 카테고리 이름 직접 입력 (UR-40) -->
+          <div class="money-form-row" id="moneyCustomRow" hidden>
+            <input id="moneyCustom" type="text" placeholder="카테고리 직접 입력 (예: 병원)" maxlength="12">
+          </div>
           <!-- ② 카테고리를 고르면 내용·금액을 쓸 수 있음 -->
           <div class="money-form-row">
             <input id="moneyName" type="text" placeholder="내용 (예: 점심)" maxlength="50" disabled>

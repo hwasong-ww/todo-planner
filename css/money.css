@@ -101,6 +101,7 @@
 /* 가계부 추가 폼: 한 줄의 입력칸은 높이를 같게 → 밑줄이 한 선에 맞음 (UR-35) */
 .money-form-row input, .money-form-row select { box-sizing: border-box; height: 40px; line-height: normal; }
 .money-form input:disabled { opacity: 0.45; }
+#moneyCustom { flex: 1; font-family: var(--hand); font-size: 1.35rem; }   /* [기타] 카테고리 직접 입력 */
 /* select: 밑줄 + 작은 ▾ (그림 대신 선 두 개로 그림) */
 .money-selects select {
   flex: 1 1 auto;               /* 글자 길이만큼 나눠 가짐 → "계좌이체"도 안 잘림 */

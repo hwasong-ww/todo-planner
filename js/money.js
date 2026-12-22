@@ -159,11 +159,7 @@ function setupMoneyForm() {
   const fixedSelect = document.getElementById("moneyFixed");
   const categorySelect = document.getElementById("moneyCategory");
 
-  // 맨 앞은 "카테고리" 안내(고를 수 없음), 그다음 카테고리 12개
-  const guide = new Option("카테고리", "");
-  guide.disabled = true;
-  categorySelect.appendChild(guide);
-  MONEY_CATEGORIES.forEach((category) => categorySelect.appendChild(new Option(category, category)));
+  fillCategoryOptions();   // 고정/변동에 맞는 카테고리 목록
 
   // 결제수단: 카드 / 현금 / 계좌이체
   const paySelect = document.getElementById("moneyPay");
@@ -171,13 +167,31 @@ function setupMoneyForm() {
   paySelect.addEventListener("change", () => { moneyForm.pay = paySelect.value; });
 
   ioSelect.addEventListener("change", () => { moneyForm.io = ioSelect.value; updateMoneyForm(); });
-  fixedSelect.addEventListener("change", () => { moneyForm.fixed = fixedSelect.value === "fixed"; });
+  // 고정/변동을 바꾸면 카테고리 목록도 바뀌고, 고른 카테고리는 처음부터 다시
+  fixedSelect.addEventListener("change", () => {
+    moneyForm.fixed = fixedSelect.value === "fixed";
+    moneyForm.category = "";
+    fillCategoryOptions();
+    updateMoneyForm();
+  });
   categorySelect.addEventListener("change", () => {
     moneyForm.category = categorySelect.value;
     updateMoneyForm();
-    document.getElementById("moneyName").focus();   // 고르자마자 내용 칸으로
+    // 고르자마자 다음 칸으로: [기타]면 직접 입력 칸, 아니면 내용 칸
+    document.getElementById(moneyForm.category === CUSTOM_CATEGORY ? "moneyCustom" : "moneyName").focus();
   });
   updateMoneyForm();
+}
+
+// 카테고리 select 채우기: 맨 앞 "카테고리" 안내(고를 수 없음) + 고정 또는 변동 목록 (UR-40)
+function fillCategoryOptions() {
+  const categorySelect = document.getElementById("moneyCategory");
+  categorySelect.innerHTML = "";
+  const guide = new Option("카테고리", "");
+  guide.disabled = true;
+  categorySelect.appendChild(guide);
+  const list = moneyForm.fixed ? FIXED_CATEGORIES : VARIABLE_CATEGORIES;
+  list.forEach((category) => categorySelect.appendChild(new Option(category, category)));
 }
 
 // select 값을 moneyForm에 맞추고, 카테고리를 골랐을 때만 내용·금액 칸 열기
@@ -187,6 +201,7 @@ function updateMoneyForm() {
   document.getElementById("moneyCategory").value = moneyForm.category;
   document.getElementById("moneyPay").value = moneyForm.pay;
   document.getElementById("moneyPay").hidden = moneyForm.io !== "out";   // 수입에는 결제수단 없음
+  document.getElementById("moneyCustomRow").hidden = moneyForm.category !== CUSTOM_CATEGORY;   // [기타]만 직접 입력
   const ready = !!moneyForm.category;
   document.getElementById("moneyName").disabled = !ready;
   document.getElementById("moneyAmount").disabled = !ready;
@@ -224,7 +239,10 @@ function addMoney(event) {
 
   money.push({
     id: newId(), date: date, io: moneyForm.io, fixed: moneyForm.fixed,
-    category: moneyForm.category, name: nameInput.value.trim(), amount: amount,
+    // [기타]면 직접 입력한 이름을 카테고리로 (비어 있으면 "기타")
+    category: moneyForm.category === CUSTOM_CATEGORY
+      ? (document.getElementById("moneyCustom").value.trim() || CUSTOM_CATEGORY) : moneyForm.category,
+    name: nameInput.value.trim(), amount: amount,
     pay: moneyForm.io === "out" ? moneyForm.pay : "",   // 지출만 결제수단 기억
     recurring_id: null, extra_item_id: null,
   });
