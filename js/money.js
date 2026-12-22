@@ -528,7 +528,7 @@ function createExtraCard(extra) {
   head.appendChild(del);
   card.appendChild(head);
 
-  // 품목: [□ 체크] 이름 비용 ✕
+  // 품목: [□ 체크] 이름 비용 ✕ — 이름·비용은 바로 눌러 고치는 칸 (UR-43)
   items.forEach((item) => {
     const row = el("div", "extra-item" + (item.checked ? " checked" : ""));
     const check = el("button", "extra-check", item.checked ? "✓" : "");
@@ -539,7 +539,23 @@ function createExtraCard(extra) {
     remove.type = "button";
     remove.title = "품목 지우기";
     remove.addEventListener("click", () => deleteExtraItem(item.id));
-    row.append(check, el("span", "extra-name", item.name), el("span", "num", won(item.cost)), remove);
+    // 이름 칸: 누르면 바로 고치기, 다른 곳을 누르거나 Enter면 저장
+    const nameEdit = el("input", "extra-name");
+    nameEdit.value = item.name;
+    nameEdit.maxLength = 40;
+    nameEdit.title = "눌러서 이름 고치기";
+    nameEdit.addEventListener("change", () => updateExtraItem(item.id, { name: nameEdit.value.trim() }));
+    // 비용 칸: 누르면 숫자 전체가 선택돼서 그냥 지우고 새로 쓰면 됨
+    const costEdit = el("input", "num extra-cost");
+    costEdit.value = item.cost.toLocaleString("ko-KR");
+    costEdit.inputMode = "numeric";
+    costEdit.title = "눌러서 금액 고치기";
+    costEdit.addEventListener("focus", () => costEdit.select());
+    costEdit.addEventListener("change", () => updateExtraItem(item.id, { cost: parseAmount(costEdit.value) }));
+    [nameEdit, costEdit].forEach((input) => input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); input.blur(); }   // Enter = 저장
+    }));
+    row.append(check, nameEdit, costEdit, remove);
     card.appendChild(row);
   });
 
@@ -591,6 +607,17 @@ function addExtra(event) {
 function addExtraItem(extraId, name, cost) {
   if (!name) { alert("품목 이름을 적어 주세요."); return; }
   extraItems.push({ id: newId(), extra_id: extraId, name: name, cost: cost, checked: false });
+  refresh();
+}
+
+// 품목 이름·비용 고치기. 이미 결제(체크)한 품목이면 내역의 그 지출도 같이 고침 (UR-43)
+function updateExtraItem(itemId, changes) {
+  const item = extraItems.find((it) => it.id === itemId);
+  if (!item) return;
+  if ("name" in changes && !changes.name) { refresh(); return; }   // 이름을 비우면 원래대로
+  Object.assign(item, changes);
+  const spent = money.find((m) => m.extra_item_id === itemId);
+  if (spent) { spent.name = item.name; spent.amount = item.cost; }
   refresh();
 }
 
