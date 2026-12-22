@@ -73,11 +73,15 @@ body {
   align-content: start;         /* 남는 세로 공간을 카드 사이에 벌리지 않기 */
 }
 
+/* 오른쪽 칸: 카드를 위아래로 쌓음 (일기 화면 = 일기 카드 위 + 일기 목록 아래) */
+.side-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+
 /* 두 화면 공통: 둥근 그레이지 카드 (인쇄한 플래너 한 장) */
 .calendar-view,
 .day-view,
 .money-view,
-.list-view {
+.list-view,
+.diary-view {
   background: var(--card);
   border-radius: 22px;
   padding: 28px 30px 22px;
@@ -88,10 +92,14 @@ body {
 button { font-family: inherit; cursor: pointer; color: inherit; }
 [hidden] { display: none !important; }   /* hidden 속성이 CSS display 보다 우선하도록 */
 
-/* 오른쪽 화면은 하나만: 기본 = 날짜 상세, #money = 가계부, #list = 일기 목록 */
-.money-view, .list-view { display: none; }
-body.view-money .money-view, body.view-list .list-view { display: block; }
-body.view-money .day-view, body.view-list .day-view { display: none; }
+/* 오른쪽 화면은 하나만: 기본 = 할일, #diary/날짜 = 일기, #money = 가계부, #list = 일기 목록 */
+.money-view, .list-view, .diary-view { display: none; }
+body.view-money .money-view, body.view-list .list-view, body.view-diary .diary-view, body.view-diary .list-view { display: block; }
+body.view-money .day-view, body.view-list .day-view, body.view-diary .day-view { display: none; }
+
+/* 일기 화면: 달력 없이 일기 카드 + 일기 목록만 가운데 한 줄로 (UR-33) */
+body.view-diary .calendar-view { display: none; }
+body.view-diary .app { grid-template-columns: minmax(0, 640px); justify-content: center; }
 
 /* 금액 숫자: 나눔고딕 + 자릿수 맞춤 */
 .num { font-family: var(--num); font-variant-numeric: tabular-nums; }

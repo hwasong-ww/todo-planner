@@ -15,7 +15,7 @@
     js/config.js       Supabase 주소·공개 키   js/auth.js         로그인
     js/sync.js         여러 기기 동기화        api/translate.js   번역 서버 함수 (Vercel)
     js/main.js         시작
-  화면: ① 달력(#calendarView)  ② 오른쪽: 날짜 상세(#dayView) / 가계부(#moneyView) / 일기 목록(#listView)
+  화면: ① 달력(#calendarView)  ② 오른쪽: 할일(#dayView) / 일기(#diaryView) / 가계부(#moneyView) / 일기 목록(#listView)
         ③ 로그인(#authView)  ④ 하단 탭(#tabBar)
   PC에서는 달력과 오른쪽 화면이 나란히, 휴대폰에서는 위아래로 쌓이고 하단 탭으로 이동합니다.
   2단계 실행: Vercel 주소로 열고 로그인 → 휴대폰·노트북 어디서든 같은 데이터 (더블클릭으로 열어도 동작, 번역만 안 됨)
@@ -83,6 +83,9 @@
       <p class="card-foot">MY TO-DO PLANNER</p>
     </section>
 
+    <!-- 오른쪽 칸 (작은 화면은 달력 아래): 할일 / 일기 + 일기 목록 / 가계부 / 일기 목록 중 알맞은 것만 보임 -->
+    <div class="side-col">
+
     <!-- ==================== ② 날짜 상세 화면 ==================== -->
     <section id="dayView" class="day-view">
       <!-- 상단 바: 뒤로가기 + 날짜 제목 -->
@@ -93,7 +96,7 @@
       </header>
 
       <!-- 날짜를 고르기 전 안내 (PC 화면 오른쪽에 보임) -->
-      <p id="noDayMsg" class="no-day-msg">달력에서 날짜를 누르면<br>그날의 할일과 일기가 여기에 적혀요</p>
+      <p id="noDayMsg" class="no-day-msg">달력에서 날짜를 누르면<br>그날의 할일이 여기에 적혀요</p>
 
       <!-- 날짜를 고른 뒤 보이는 영역 -->
       <div id="dayContent" class="day-content">
@@ -121,22 +124,30 @@
 
         <!-- 하단 통계 -->
         <footer id="dayStats" class="day-stats">완료 0 / 전체 0</footer>
+      </div>
+    </section>
 
-        <!-- 일기: 날짜마다 1편. 입력하면 바로 자동 저장 (js/diary.js) -->
-        <div id="diaryBox" class="diary-box">
-          <h3 class="diary-head">DIARY</h3>
-          <input id="diaryTitle" type="text" placeholder="오늘의 제목 (선택)" maxlength="50">
-          <!-- 번역 칩: [日本] [EN] │ [한줄] [전체] (js/translate.js 가 채움, 본문이 있을 때만 보임) -->
-          <div id="transChips" class="trans-chips" hidden></div>
-          <!-- 쓰기: 줄 노트 입력칸 -->
-          <textarea id="diaryBody" rows="8" placeholder="오늘 하루를 적어 보세요"></textarea>
-          <!-- 읽기: 한 줄씩 + 줄마다 ㄴ 번역 화살표. 누르면 쓰기로 바뀜 -->
-          <div id="diaryRead" class="diary-read" title="눌러서 고쳐 쓰기" hidden></div>
-          <div class="diary-foot">
-            <!-- 저장 상태 안내 ("저장됨 오후 3:20") -->
-            <span id="diaryStatus" class="diary-status"></span>
-            <button type="button" id="diaryDeleteBtn" class="del-btn">일기 지우기</button>
-          </div>
+    <!-- ==================== ②-2 일기 화면 (하단 [일기] 탭, 주소 #diary/날짜) ==================== -->
+    <!-- 일기는 할일 화면과 나눠서 여기서만 씀 (UR-31). ‹ › 로 하루씩 이동 -->
+    <section id="diaryView" class="diary-view">
+      <header class="side-header">
+        <button type="button" id="diaryPrevBtn" class="nav-btn" title="전날 일기">‹</button>
+        <h2 id="diaryDayTitle"><strong>Diary</strong></h2>
+        <button type="button" id="diaryNextBtn" class="nav-btn" title="다음 날 일기">›</button>
+      </header>
+      <!-- 일기: 날짜마다 1편. 입력하면 바로 자동 저장 (js/diary.js) -->
+      <div id="diaryBox" class="diary-box">
+        <input id="diaryTitle" type="text" placeholder="오늘의 제목 (선택)" maxlength="50">
+        <!-- 번역 칩: [日本] [EN] │ [한줄] [전체] (js/translate.js 가 채움, 본문이 있을 때만 보임) -->
+        <div id="transChips" class="trans-chips" hidden></div>
+        <!-- 쓰기: 줄 노트 입력칸 -->
+        <textarea id="diaryBody" rows="8" placeholder="오늘 하루를 적어 보세요"></textarea>
+        <!-- 읽기: 한 줄씩 + 줄마다 ㄴ 번역 화살표. 누르면 쓰기로 바뀜 -->
+        <div id="diaryRead" class="diary-read" title="눌러서 고쳐 쓰기" hidden></div>
+        <div class="diary-foot">
+          <!-- 저장 상태 안내 ("저장됨 오후 3:20") -->
+          <span id="diaryStatus" class="diary-status"></span>
+          <button type="button" id="diaryDeleteBtn" class="del-btn">일기 지우기</button>
         </div>
       </div>
     </section>
@@ -223,6 +234,8 @@
       </header>
       <div id="diaryList" class="diary-list"></div>
     </section>
+
+    </div><!-- /side-col -->
 
   </div>
 

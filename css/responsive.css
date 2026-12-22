@@ -8,13 +8,14 @@
 /* ===== 폭 900px 이하 (태블릿·휴대폰): 달력 위, 할일 아래 ===== */
 @media (max-width: 900px) {
   .app { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px 12px; }
+  .side-col { gap: 18px; }
   .back-btn { display: inline-block; }        /* "▲ 달력" 버튼: 위로 스크롤 */
   .cal-header h1 strong { font-size: 3.6rem; }
   .day-cell { min-height: 80px; }
   .preview { font-size: 1rem; }
 
   /* 하단 탭: 화면 아래에 고정, 아이콘 위 + 글자 아래 */
-  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }   /* 하단 탭에 맨 아래 글자가 가리지 않게 */
   .tab-bar {
     position: fixed;
     left: 0;

@@ -101,7 +101,8 @@ function saveDiaryEntry() {
   saveDiary();
 
   const hasDiary = !!getDiary(selectedKey);
-  if (hadDiary !== hasDiary) { renderCalendar(); renderDiaryList(); } // ✎ 표시가 바뀔 때만 다시 그리기
+  if (hadDiary !== hasDiary) renderCalendar();   // ✎ 표시가 바뀔 때만 달력 다시 그리기
+  renderDiaryList();                            // 아래 일기 목록은 입력칸과 따로라 바로 고쳐 보여 줌
   showDiaryStatus(getDiary(selectedKey));
 }
 
@@ -130,7 +131,15 @@ function renderDiaryList() {
     const item = document.createElement("button");
     item.type = "button";
     item.className = "diary-item";
-    item.addEventListener("click", () => openDay(key));
+    // 일기 화면에서 지금 쓰고 있는 날은 표시
+    if (routeView === "diary" && key === selectedKey) item.classList.add("is-current");
+    // 일기를 쓰던 중 누르면 입력칸이 먼저 접히면서 목록이 밀려 클릭이 빗나갈 수 있음
+    // → 누르는 순간(mousedown)에는 입력칸을 그대로 두고, 클릭 때 저장(blur)한 뒤 이동
+    item.addEventListener("mousedown", (event) => event.preventDefault());
+    item.addEventListener("click", () => {
+      if (document.activeElement) document.activeElement.blur();
+      openDiary(key);
+    });
 
     // 왼쪽: 날짜 숫자 + 요일
     const day = document.createElement("span");
@@ -162,4 +171,11 @@ function renderDiaryList() {
     empty.textContent = "이 달에 쓴 일기가 없어요.";
     box.appendChild(empty);
   }
+}
+
+
+// 일기 화면 ‹ › : 하루 전 / 하루 뒤 일기로
+function moveDiaryDay(step) {
+  const date = parseDateKey(selectedKey) || new Date();
+  openDiary(toDateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() + step)));
 }

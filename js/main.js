@@ -17,6 +17,8 @@ diaryBody.addEventListener("input", saveDiaryEntry);
 diaryBody.addEventListener("blur", endDiaryEdit);
 diaryRead.addEventListener("click", startDiaryEdit);
 diaryDeleteBtn.addEventListener("click", deleteDiary);
+document.getElementById("diaryPrevBtn").addEventListener("click", () => moveDiaryDay(-1));
+document.getElementById("diaryNextBtn").addEventListener("click", () => moveDiaryDay(1));
 
 // 가계부 폼 (js/money.js)
 document.getElementById("moneyForm").addEventListener("submit", addMoney);
@@ -34,12 +36,12 @@ document.querySelectorAll("#tabBar button").forEach((button) => {
       location.hash = selectedKey || "";        // 고른 날짜 화면으로 (없으면 달력만)
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (tab === "today") {
-      goToday();
+      // [오늘] 탭은 언제나 오늘 할일 (일기 화면에서 눌러도 할일로)
+      openedFromCalendar = true;
+      location.hash = toDateKey(new Date());
     } else if (tab === "diary") {
-      // 오늘 일기로 이동해서 일기 칸까지 스크롤
-      const todayKey = toDateKey(new Date());
-      openDay(selectedKey && routeView === "day" ? selectedKey : todayKey);
-      setTimeout(() => document.getElementById("diaryBox").scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+      // 일기 화면: 고른 날짜(없으면 오늘)의 일기
+      openDiary(selectedKey || toDateKey(new Date()));
     } else {
       location.hash = tab;                      // "#money" 또는 "#list"
     }

@@ -47,6 +47,8 @@ todo\
 ├─ PRD.md                 요구사항 문서
 └─ CLAUDE.md              이 문서
 ```
+오른쪽 카드들(할일·일기·가계부·일기 목록)은 `todo.html`의 `.side-col` 한 칸 안에 위아래로 쌓입니다.
+
 JS는 `import` 없이 일반 `<script>`로 불러옵니다(파일 더블클릭 실행 시 모듈은 브라우저가 막기 때문). 그래서 **`todo.html`의 script 순서가 중요**합니다.
 
 ## 4. 수정 가이드 (무엇을 바꾸려면 어느 파일?)
@@ -97,14 +99,14 @@ JS는 `import` 없이 일반 `<script>`로 불러옵니다(파일 더블클릭 �
 | day-list.js | `#dayTitle`, `#backBtn` | 상단 바 |
 | day-list.js | `#todoForm` (`#todoText`, `#todoTime`, `#todoColor`, `#todoMemo`) | 추가 폼 |
 | day-list.js | `#todoList`, `#emptyMsg`, `#dayStats` | 한 줄씩 목록, 빈 안내, 통계 |
-| diary.js | `#diaryBox` (`#diaryTitle`, `#diaryBody`, `#diaryRead`, `#diaryStatus`, `#diaryDeleteBtn`) | 할일 아래 일기 칸 (날짜마다 1편). 글이 있으면 읽기 화면(`#diaryRead`), 누르면 쓰기(`#diaryBody`) |
+| diary.js | `#diaryView` (`#diaryPrevBtn`, `#diaryDayTitle`, `#diaryNextBtn`, `#diaryBox`: `#diaryTitle`, `#diaryBody`, `#diaryRead`, `#diaryStatus`, `#diaryDeleteBtn`) | 일기 화면 (주소 `#diary/날짜`, 하단 [일기] 탭, 할일 화면과 따로, 날짜마다 1편). 글이 있으면 읽기 화면(`#diaryRead`), 누르면 쓰기(`#diaryBody`) |
 | translate.js | `#transChips` | 번역 칩 한 줄 (본문이 있을 때만) |
 | money.js | `#moneyView` (`#moneyTabs`, `#money-list` / `#money-stats` / `#money-extra` / `#money-recurring`) | 가계부 (주소 `#money`) |
 | diary.js | `#listView` (`#diaryList`) | 일기 목록 (주소 `#list`) |
 | auth.js | `#authView`, `#accountBar` | 로그인 화면, 맨 아래 "이메일 · 저장됨 · 로그아웃" |
 | main.js | `#tabBar` | 하단 탭 (휴대폰 아래 고정, PC 맨 위 한 줄) |
 
-날짜를 고르면 `body`에 `has-day` 클래스가 붙어 할일 영역이 보입니다. 주소가 `#money`면 `view-money`, `#list`면 `view-list` 클래스가 붙어 오른쪽(작은 화면은 달력 대신) 화면이 바뀝니다. 주소 해시(`#2026-12-09`)가 기준이며 `hashchange` 이벤트로 처리합니다. 작은 화면(900px 이하)에서는 달력이 위, 할일이 아래에 쌓이고, 날짜를 누르면 할일로 스크롤, `▲ 달력` 버튼은 맨 위로 스크롤합니다.
+날짜를 고르면 `body`에 `has-day` 클래스가 붙어 할일 영역이 보입니다. 주소가 `#diary/날짜`면 `view-diary`(달력 숨김, 일기 카드 위 + 일기 목록 아래, 할일 화면에는 일기 칸 없음), `#money`면 `view-money`, `#list`면 `view-list` 클래스가 붙어 오른쪽(작은 화면은 달력 대신) 화면이 바뀝니다. 주소 해시(`#2026-12-09`)가 기준이며 `hashchange` 이벤트로 처리합니다. 작은 화면(900px 이하)에서는 달력이 위, 할일이 아래에 쌓이고, 날짜를 누르면 할일로 스크롤, `▲ 달력` 버튼은 맨 위로 스크롤합니다.
 
 ## 6. 디자인과 색 관리
 **디자인**: 인쇄용 미니멀 플래너. 둥근 카드, 필기체 영어 월 이름(`--script`), 세리프 대문자 요일(`--serif`), 얇은 선 격자, 손글씨 일정(`--hand`)과 형광펜 라벨, 오늘은 빨간 펜 타원.
@@ -142,7 +144,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 | calendar.js | `renderCalendar()` | 현재 연·월의 42칸 그리기 + `body.dataset.month` 설정(월별 색) |
 | calendar.js | `setTitle(el, 큰글자, 작은글자)` | 필기체 제목 + 작은 글자 채우기 |
 | calendar.js | `changeMonth(step)` / `goToday()` | 달 이동 / 오늘로 |
-| calendar.js | `openDay(key)` / `backToCalendar()` | 주소 해시 바꾸기 |
+| calendar.js | `openDay(key)` / `openDiary(key)` / `backToCalendar()` | 주소 해시 바꾸기 (할일 `#날짜` / 일기 `#diary/날짜`, 일기 화면에서 달력 누르면 그날 일기) |
 | calendar.js | `handleRoute()` | 해시를 읽고 알맞은 화면 표시 |
 | day-list.js | `renderDayList()` | 정렬 후 한 줄씩 그리기 |
 | day-list.js | `createTodoRow(todo)` | 한 줄(+펼침 영역) 요소 만들기 |
@@ -153,7 +155,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 | diary.js | `saveDiaryEntry()` | 입력할 때마다 자동 저장 (✎ 표시가 바뀔 때만 달력 다시 그림) |
 | diary.js | `deleteDiary()` | 확인 후 그날 일기 지우기 |
 | diary.js | `startDiaryEdit()` / `endDiaryEdit()` / `rebuildLines()` | 읽기↔쓰기 전환 / 본문이 바뀌면 줄 목록 다시 만들기(번역 살림) |
-| diary.js | `renderDiaryList()` | 그달 일기 목록 |
+| diary.js | `renderDiaryList()` / `moveDiaryDay(step)` | 그달 일기 목록 (누르면 그날 일기 화면) / 일기 화면 ‹ › 하루 이동 |
 | storage.js | `loadAll()` / `loadMoney()` / `saveMoney()` / `storageKey()` | 전체 불러오기 / 가계부 / 저장 이름(로그인 시 `@사용자번호`) |
 | auth.js | `signIn` / `signUp` / `signOut` / `getAccessToken` / `restRequest` | 로그인·가입·로그아웃 / 토큰(만료 전 새로 받기) / 표 읽기·쓰기 |
 | sync.js | `scheduleSync()` / `pushChanges()` / `syncNow()` / `offerLocalUpload()` | 0.8초 뒤 올리기 예약 / 바뀐 줄만 올리기 / 올리고 받아오기 / 첫 로그인 합치기 |
