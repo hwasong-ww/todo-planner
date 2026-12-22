@@ -1,0 +1,15 @@
+{
+  "name": "My Planner",
+  "short_name": "Planner",
+  "description": "할일 · 일기 · 가계부 플래너",
+  "start_url": "./todo.html",
+  "display": "standalone",
+  "background_color": "#F1EFEA",
+  "theme_color": "#742727",
+  "lang": "ko",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

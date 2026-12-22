@@ -6,11 +6,23 @@
 
 // ===== 6) 할일 기능 =====
 
-// 공통: 저장하고 달력·상세를 모두 다시 그림
+// 공통: 저장하고 달력·상세·일기·가계부를 모두 다시 그림
 function refresh() {
   saveData();
+  saveDiary();
+  saveMoney();
+  renderAll();
+}
+
+// 화면 전체 다시 그리기 (저장은 하지 않음. 다른 기기 데이터를 받아온 뒤에도 사용)
+function renderAll() {
   renderCalendar();
   renderDayList();
+  // 일기를 쓰는 중이면 입력칸을 다시 그리지 않음 (커서가 사라지지 않게)
+  const typing = document.activeElement === diaryBody || document.activeElement === diaryTitle;
+  if (!typing) renderDiary();
+  renderMoney();        // js/money.js
+  renderDiaryList();    // js/calendar.js (일기 목록)
 }
 
 // [추가]

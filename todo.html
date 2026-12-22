@@ -10,28 +10,51 @@
     js/settings.js     설정·상태 변수          js/storage.js      저장
     js/date-utils.js   날짜 계산               js/calendar.js     달력 그리기·화면 전환
     js/day-list.js     한 줄씩 목록 그리기     js/todo-actions.js 추가·체크·수정·삭제
+    js/diary.js        날짜별 일기·일기 목록 js/translate.js   일기 번역 (日本/EN, 한줄/전체)
+    js/money.js        가계부                  css/money.css      가계부 모양
+    js/config.js       Supabase 주소·공개 키   js/auth.js         로그인
+    js/sync.js         여러 기기 동기화        api/translate.js   번역 서버 함수 (Vercel)
     js/main.js         시작
-  화면 2개: ① 달력 화면(#calendarView)  ② 날짜 상세 화면(#dayView)
-  PC에서는 두 화면이 나란히, 휴대폰에서는 하나씩 전환됩니다.
+  화면: ① 달력(#calendarView)  ② 오른쪽: 날짜 상세(#dayView) / 가계부(#moneyView) / 일기 목록(#listView)
+        ③ 로그인(#authView)  ④ 하단 탭(#tabBar)
+  PC에서는 달력과 오른쪽 화면이 나란히, 휴대폰에서는 위아래로 쌓이고 하단 탭으로 이동합니다.
+  2단계 실행: Vercel 주소로 열고 로그인 → 휴대폰·노트북 어디서든 같은 데이터 (더블클릭으로 열어도 동작, 번역만 안 됨)
 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <!-- 휴대폰에서도 화면 크기에 맞게 보이도록 설정 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>캘린더 할일</title>
+  <title>My Planner</title>
+  <!-- 홈 화면에 추가했을 때 앱처럼 열리게 (manifest + 아이콘) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="theme-color" content="#742727">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="My Planner">
   <!-- 필기체·세리프·손글씨 글꼴 (Google Fonts, 인터넷이 없으면 기본 글꼴로 보임) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:wght@500;600&family=Nanum+Pen+Script&family=Gowun+Batang&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:wght@500;600&family=Nanum+Pen+Script&family=Gowun+Batang&family=Nanum+Gothic:wght@400;700&family=Zen+Old+Mincho&display=swap">
   <!-- 디자인 파일: 순서 중요 (공통 → 화면별 → 반응형) -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/calendar.css">
   <link rel="stylesheet" href="css/day.css">
+  <link rel="stylesheet" href="css/money.css">
   <link rel="stylesheet" href="css/months.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
+  <!-- ==================== 하단 탭 (휴대폰: 화면 아래 고정 / PC: 맨 위 한 줄) ==================== -->
+  <nav id="tabBar" class="tab-bar" aria-label="화면 이동">
+    <button type="button" data-tab="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>달력</span></button>
+    <button type="button" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h3M11 7h8M5 12h3M11 12h8M5 17h3M11 17h8"/></svg><span>오늘</span></button>
+    <button type="button" data-tab="diary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg><span>일기</span></button>
+    <button type="button" data-tab="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4"/></svg><span>목록</span></button>
+    <button type="button" data-tab="money"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM4 7l2-3h12l2 3M15 13h2"/></svg><span>가계부</span></button>
+  </nav>
+
   <div class="app">
 
     <!-- ==================== ① 달력 화면 ==================== -->
@@ -70,7 +93,7 @@
       </header>
 
       <!-- 날짜를 고르기 전 안내 (PC 화면 오른쪽에 보임) -->
-      <p id="noDayMsg" class="no-day-msg">달력에서 날짜를 누르면<br>그날의 할일이 여기에 적혀요</p>
+      <p id="noDayMsg" class="no-day-msg">달력에서 날짜를 누르면<br>그날의 할일과 일기가 여기에 적혀요</p>
 
       <!-- 날짜를 고른 뒤 보이는 영역 -->
       <div id="dayContent" class="day-content">
@@ -98,18 +121,142 @@
 
         <!-- 하단 통계 -->
         <footer id="dayStats" class="day-stats">완료 0 / 전체 0</footer>
+
+        <!-- 일기: 날짜마다 1편. 입력하면 바로 자동 저장 (js/diary.js) -->
+        <div id="diaryBox" class="diary-box">
+          <h3 class="diary-head">DIARY</h3>
+          <input id="diaryTitle" type="text" placeholder="오늘의 제목 (선택)" maxlength="50">
+          <!-- 번역 칩: [日本] [EN] │ [한줄] [전체] (js/translate.js 가 채움, 본문이 있을 때만 보임) -->
+          <div id="transChips" class="trans-chips" hidden></div>
+          <!-- 쓰기: 줄 노트 입력칸 -->
+          <textarea id="diaryBody" rows="8" placeholder="오늘 하루를 적어 보세요"></textarea>
+          <!-- 읽기: 한 줄씩 + 줄마다 ㄴ 번역 화살표. 누르면 쓰기로 바뀜 -->
+          <div id="diaryRead" class="diary-read" title="눌러서 고쳐 쓰기" hidden></div>
+          <div class="diary-foot">
+            <!-- 저장 상태 안내 ("저장됨 오후 3:20") -->
+            <span id="diaryStatus" class="diary-status"></span>
+            <button type="button" id="diaryDeleteBtn" class="del-btn">일기 지우기</button>
+          </div>
+        </div>
       </div>
+    </section>
+
+    <!-- ==================== ③ 가계부 화면 (js/money.js) ==================== -->
+    <section id="moneyView" class="money-view">
+      <header class="side-header">
+        <button type="button" class="nav-btn side-prev" title="이전 달">‹</button>
+        <h2 id="moneyTitle"><strong>Budget</strong>2026년 12월</h2>
+        <button type="button" class="nav-btn side-next" title="다음 달">›</button>
+      </header>
+      <!-- 이번 달 수입 · 지출 · 남은 돈 -->
+      <div class="money-totals">
+        <div><span>수입</span><b id="moneyIn" class="num in">₩0</b></div>
+        <div><span>지출</span><b id="moneyOut" class="num out">₩0</b></div>
+        <div><span>남은 돈</span><b id="moneyLeft" class="num">₩0</b></div>
+      </div>
+      <!-- 하위 칩: [내역] [주별·월별] [부대비용] [매달 자동] -->
+      <div id="moneyTabs" class="m-chips"></div>
+
+      <!-- (1) 내역 -->
+      <div id="money-list" class="money-pane">
+        <div class="m-flow-line">
+          <div id="moneyFlow" class="m-chips"></div>
+          <span class="m-legend fixed">고정</span><span class="m-legend variable">변동</span>
+        </div>
+        <form id="moneyForm" class="money-form" autocomplete="off">
+          <div class="money-form-row">
+            <input id="moneyName" type="text" placeholder="내용 (예: 점심)" maxlength="50">
+            <input id="moneyAmount" class="num" type="text" inputmode="numeric" placeholder="금액">
+          </div>
+          <div id="moneyChips" class="m-chips m-form-chips"></div>
+          <div class="money-form-row">
+            <input id="moneyDate" type="date" title="날짜">
+            <button type="submit" class="add-btn">ADD</button>
+          </div>
+        </form>
+        <div id="moneyRows"></div>
+      </div>
+
+      <!-- (2) 주별·월별 총계 (JS가 채움) -->
+      <div id="money-stats" class="money-pane" hidden></div>
+
+      <!-- (3) 부대비용: 제목 + 품목 체크리스트 -->
+      <div id="money-extra" class="money-pane" hidden>
+        <div id="extraCards"></div>
+        <p class="m-note">체크한(결제한) 품목은 [내역]에 그 날짜 지출로 자동 추가되고, 주별·월별 합계에도 들어갑니다.</p>
+        <form id="extraForm" class="money-form" autocomplete="off">
+          <div class="money-form-row">
+            <input id="extraTitle" type="text" placeholder="새 부대비용 제목 (예: 이사 준비)" maxlength="40">
+          </div>
+          <div class="money-form-row">
+            <input id="extraDate" type="date" title="결제할 날짜">
+            <button type="submit" class="add-btn">만들기</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- (4) 매달 자동 고정비 -->
+      <div id="money-recurring" class="money-pane" hidden>
+        <p class="m-note">여기 적은 고정비는 매달 그 날짜에 [내역]에 고정 지출로 자동으로 들어갑니다.</p>
+        <div id="recurringPresets" class="m-chips"></div>
+        <form id="recurringForm" class="money-form" autocomplete="off">
+          <div class="money-form-row">
+            <input id="recurringName" type="text" placeholder="이름 (예: 월세)" maxlength="40">
+            <select id="recurringCategory" title="카테고리"></select>
+          </div>
+          <div class="money-form-row">
+            <label class="m-day">매달 <input id="recurringDay" type="number" min="1" max="31" value="1">일</label>
+            <input id="recurringAmount" class="num" type="text" inputmode="numeric" placeholder="금액">
+            <button type="submit" class="add-btn">추가</button>
+          </div>
+        </form>
+        <div id="recurringRows"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ④ 일기 목록 (js/diary.js renderDiaryList) ==================== -->
+    <section id="listView" class="list-view">
+      <header class="side-header">
+        <button type="button" class="nav-btn side-prev" title="이전 달">‹</button>
+        <h2 id="listTitle"><strong>Diary</strong>2026년 12월</h2>
+        <button type="button" class="nav-btn side-next" title="다음 달">›</button>
+      </header>
+      <div id="diaryList" class="diary-list"></div>
     </section>
 
   </div>
 
+  <!-- 맨 아래 계정 줄: 이메일 · 저장 상태 · 로그아웃 (js/auth.js) -->
+  <footer id="accountBar" class="account-bar"></footer>
+
+  <!-- ==================== ⑤ 로그인 화면 (js/auth.js) ==================== -->
+  <div id="authView" class="auth-view" hidden>
+    <form id="authForm" class="auth-card" autocomplete="on">
+      <div class="auth-logo">P</div>
+      <h2 class="auth-title">My Planner</h2>
+      <p class="auth-sub">로그인하면 휴대폰·노트북 어디서든 같은 할일·일기·가계부를 봅니다.</p>
+      <input id="authEmail" type="email" placeholder="이메일" autocomplete="username" required>
+      <input id="authPassword" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" minlength="6" required>
+      <button type="submit" class="auth-main">로그인</button>
+      <button type="button" id="signUpBtn" class="auth-sub-btn">처음이면 가입하기</button>
+      <p id="authMsg" class="auth-msg" role="status"></p>
+      <button type="button" id="localOnlyBtn" class="auth-link">로그인 없이 이 기기에서만 쓰기</button>
+    </form>
+  </div>
+
   <!-- 동작 스크립트: 순서 중요! 위 파일의 변수·함수를 아래 파일이 사용합니다 -->
-  <script src="js/settings.js"></script>      <!-- 1. 설정·상태 (가장 먼저) -->
-  <script src="js/storage.js"></script>       <!-- 2. 저장 -->
+  <script src="js/config.js"></script>        <!-- 0. Supabase 주소·공개 키 -->
+  <script src="js/settings.js"></script>      <!-- 1. 설정·상태 -->
+  <script src="js/storage.js"></script>       <!-- 2. 저장 (이 기기) -->
   <script src="js/date-utils.js"></script>    <!-- 3. 날짜 계산 -->
-  <script src="js/calendar.js"></script>      <!-- 4. 달력·화면 전환 -->
-  <script src="js/day-list.js"></script>      <!-- 5. 상세 목록 -->
-  <script src="js/todo-actions.js"></script>  <!-- 6. 할일 기능 -->
-  <script src="js/main.js"></script>          <!-- 7. 시작 (가장 마지막) -->
+  <script src="js/auth.js"></script>          <!-- 4. 로그인 -->
+  <script src="js/sync.js"></script>          <!-- 5. 여러 기기 동기화 -->
+  <script src="js/calendar.js"></script>      <!-- 6. 달력·화면 전환 -->
+  <script src="js/day-list.js"></script>      <!-- 7. 상세 목록 -->
+  <script src="js/todo-actions.js"></script>  <!-- 8. 할일 기능 -->
+  <script src="js/diary.js"></script>         <!-- 9. 일기·일기 목록 -->
+  <script src="js/translate.js"></script>     <!-- 10. 일기 번역 -->
+  <script src="js/money.js"></script>         <!-- 11. 가계부 -->
+  <script src="js/main.js"></script>          <!-- 12. 시작 (가장 마지막) -->
 </body>
 </html>

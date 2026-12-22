@@ -1,6 +1,6 @@
 /*
   캘린더형 할일 앱 - 시작 (main.js)
-  하는 일: 버튼과 이벤트 연결, 데이터 불러오고 첫 화면 표시
+  하는 일: 버튼과 이벤트 연결, 데이터 불러오고 첫 화면 표시, 로그인 확인
   ※ 다른 js 파일의 함수를 쓰므로 HTML에서 가장 마지막에 불러옵니다.
 */
 
@@ -10,11 +10,52 @@ document.getElementById("nextBtn").addEventListener("click", () => changeMonth(1
 document.getElementById("todayBtn").addEventListener("click", goToday);
 document.getElementById("backBtn").addEventListener("click", backToCalendar);
 todoForm.addEventListener("submit", addTodo);
+
+// 일기: 글자를 칠 때마다 자동 저장, 읽기 화면 누르면 쓰기, 입력칸을 벗어나면 읽기, 지우기 버튼
+diaryTitle.addEventListener("input", saveDiaryEntry);
+diaryBody.addEventListener("input", saveDiaryEntry);
+diaryBody.addEventListener("blur", endDiaryEdit);
+diaryRead.addEventListener("click", startDiaryEdit);
+diaryDeleteBtn.addEventListener("click", deleteDiary);
+
+// 가계부 폼 (js/money.js)
+document.getElementById("moneyForm").addEventListener("submit", addMoney);
+document.getElementById("extraForm").addEventListener("submit", addExtra);
+document.getElementById("recurringForm").addEventListener("submit", addRecurring);
+// 가계부·일기 목록 위의 ‹ › : 달 이동 (작은 화면에서는 달력이 숨겨지므로)
+document.querySelectorAll(".side-prev").forEach((b) => b.addEventListener("click", () => changeMonth(-1)));
+document.querySelectorAll(".side-next").forEach((b) => b.addEventListener("click", () => changeMonth(1)));
+
+// 하단 탭
+document.querySelectorAll("#tabBar button").forEach((button) => {
+  button.addEventListener("click", () => {
+    const tab = button.dataset.tab;
+    if (tab === "calendar") {
+      location.hash = selectedKey || "";        // 고른 날짜 화면으로 (없으면 달력만)
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (tab === "today") {
+      goToday();
+    } else if (tab === "diary") {
+      // 오늘 일기로 이동해서 일기 칸까지 스크롤
+      const todayKey = toDateKey(new Date());
+      openDay(selectedKey && routeView === "day" ? selectedKey : todayKey);
+      setTimeout(() => document.getElementById("diaryBox").scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    } else {
+      location.hash = tab;                      // "#money" 또는 "#list"
+    }
+  });
+});
+
 window.addEventListener("hashchange", handleRoute);   // 주소 # 이 바뀔 때마다 화면 갱신
+setupAuthForm();                                      // 로그인 화면 버튼 (js/auth.js)
 
 // 시작: 데이터 불러오고, 오늘이 있는 달로 달력 맞춘 뒤 주소에 맞는 화면 표시
-loadData();
+loadAll();
+if (!currentUserId()) applyRecurring();   // 이 기기 저장일 때만 바로. 로그인했으면 계정 데이터를 받은 뒤에 (sync.js)
 const now = new Date();
 viewYear = now.getFullYear();
 viewMonth = now.getMonth();
 handleRoute();
+renderMoney();
+renderDiaryList();
+startAuth();                              // 로그인 확인 → 동기화 또는 로그인 화면

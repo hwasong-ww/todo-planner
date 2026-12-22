@@ -1,0 +1,493 @@
+/*
+  캘린더형 할일 앱 - 가계부 (money.js)
+  하는 일: 달력에서 보고 있는 달의 가계부 화면 (#moneyView)
+    - 위: 이번 달 수입 · 지출 · 남은 돈
+    - [내역]     지출/수입, 고정/변동(보라/노랑), 카테고리를 칩으로 골라 적기. 날짜별로 묶어 보기
+    - [주별·월별] 주마다 지출·수입 합계, 지출 카테고리 막대, 고정비/변동비 합계
+    - [부대비용] 제목 + 품목·비용 체크리스트. 체크(결제)한 품목만 그날 지출로 [내역]에 자동 추가
+    - [매달 자동] 월세·관리비·통신비·보험·적금 같은 고정비 규칙. 매달 그 날짜에 고정 지출로 자동 추가
+  데이터: settings.js 의 money, recurring, extras, extraItems (저장은 storage.js saveMoney → refresh())
+  색: css/base.css 의 --fixed(보라) / --variable(노랑) / --income / --expense, 숫자 글꼴 --num(나눔고딕)
+*/
+
+// ===== 1) 상태와 도우미 =====
+let moneyTab = "list";        // 지금 보고 있는 하위 화면: list / stats / extra / recurring
+let moneyFlow = "all";        // 내역 거르기: all 전체 / out 지출 / in 수입
+const moneyForm = { io: "out", fixed: false, category: "식비" };   // 추가 폼에서 고른 칩
+
+// 금액 글자: 9500 → "₩9,500"
+function won(amount) {
+  return "₩" + Number(amount).toLocaleString("ko-KR");
+}
+
+// 달력 칸용 짧은 글자: 59000 → "5.9만", 9500 → "9,500"
+function shortWon(amount) {
+  if (amount >= 10000) return (Math.round(amount / 1000) / 10).toString() + "만";
+  return amount.toLocaleString("ko-KR");
+}
+
+// "1,200" 이나 "₩5000" 처럼 적어도 숫자만 골라냄
+function parseAmount(text) {
+  return Number(String(text).replace(/[^\d]/g, "")) || 0;
+}
+
+// 날짜 키 → "12월 9일 수요일"
+function dateLabel(key) {
+  const date = parseDateKey(key);
+  return `${date.getMonth() + 1}월 ${date.getDate()}일 ${WEEK_NAMES[date.getDay()]}요일`;
+}
+
+// 보고 있는 달 "2026-12"
+function viewMonthKey() {
+  return `${viewYear}-${pad(viewMonth + 1)}`;
+}
+
+// 보고 있는 달의 내역
+function monthRows() {
+  const prefix = viewMonthKey();
+  return money.filter((m) => m.date.startsWith(prefix));
+}
+
+// 합계 도우미
+function sumAmount(rows) {
+  return rows.reduce((total, m) => total + m.amount, 0);
+}
+
+// 그날 지출 합계 (달력 칸 오른쪽 아래 빨간 숫자, js/calendar.js)
+function daySpend(key) {
+  return sumAmount(money.filter((m) => m.date === key && m.io === "out"));
+}
+
+// 요소 만들기 도우미: el("div", "클래스", "글자")
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;   // 입력값도 textContent 로만 넣음
+  return node;
+}
+
+// 둥근 칩 버튼 (고른 칩은 잉크색 바탕)
+function moneyChip(label, pressed, onClick) {
+  const chip = el("button", "m-chip", label);
+  chip.type = "button";
+  chip.setAttribute("aria-pressed", pressed ? "true" : "false");
+  chip.addEventListener("click", onClick);
+  return chip;
+}
+
+
+// ===== 2) 화면 전체 =====
+function renderMoney() {
+  setTitle(document.getElementById("moneyTitle"), "Budget", `${viewYear}년 ${viewMonth + 1}월`);
+
+  // 이번 달 수입 · 지출 · 남은 돈
+  const rows = monthRows();
+  const totalIn = sumAmount(rows.filter((m) => m.io === "in"));
+  const totalOut = sumAmount(rows.filter((m) => m.io === "out"));
+  document.getElementById("moneyIn").textContent = won(totalIn);
+  document.getElementById("moneyOut").textContent = won(totalOut);
+  document.getElementById("moneyLeft").textContent = (totalIn - totalOut < 0 ? "−" : "") + won(Math.abs(totalIn - totalOut));
+
+  // 하위 칩 [내역] [주별·월별] [부대비용] [매달 자동]
+  const tabs = document.getElementById("moneyTabs");
+  tabs.innerHTML = "";
+  [["list", "내역"], ["stats", "주별·월별"], ["extra", "부대비용"], ["recurring", "매달 자동"]].forEach(([id, label]) => {
+    tabs.appendChild(moneyChip(label, moneyTab === id, () => { moneyTab = id; renderMoney(); }));
+  });
+
+  // 고른 하위 화면만 보이기
+  ["list", "stats", "extra", "recurring"].forEach((id) => {
+    document.getElementById("money-" + id).hidden = moneyTab !== id;
+  });
+  if (moneyTab === "list") renderMoneyList(rows);
+  if (moneyTab === "stats") renderMoneyStats(rows);
+  if (moneyTab === "extra") renderExtras();
+  if (moneyTab === "recurring") renderRecurring();
+}
+
+
+// ===== 3) [내역] =====
+function renderMoneyList(rows) {
+  // 거르기 칩 [전체] [지출] [수입]
+  const flow = document.getElementById("moneyFlow");
+  flow.innerHTML = "";
+  [["all", "전체"], ["out", "지출"], ["in", "수입"]].forEach(([id, label]) => {
+    flow.appendChild(moneyChip(label, moneyFlow === id, () => { moneyFlow = id; renderMoney(); }));
+  });
+
+  // 추가 폼: 날짜 기본값 = 고른 날짜(보고 있는 달이면) → 오늘 → 그 달 1일
+  const dateInput = document.getElementById("moneyDate");
+  if (!dateInput.value.startsWith(viewMonthKey())) {
+    const today = toDateKey(new Date());
+    dateInput.value = selectedKey.startsWith(viewMonthKey()) ? selectedKey :
+                      today.startsWith(viewMonthKey()) ? today : `${viewMonthKey()}-01`;
+  }
+  renderMoneyFormChips();
+
+  // 날짜별로 묶어서 (최근 날짜 위)
+  const list = document.getElementById("moneyRows");
+  list.innerHTML = "";
+  const shown = rows.filter((m) => moneyFlow === "all" || m.io === moneyFlow)
+                    .sort((a, b) => (a.date === b.date ? b.id - a.id : a.date < b.date ? 1 : -1));
+  shown.forEach((m, i) => {
+    if (i === 0 || shown[i - 1].date !== m.date) list.appendChild(el("div", "m-date", dateLabel(m.date)));
+    list.appendChild(createMoneyRow(m));
+  });
+  if (!shown.length) list.appendChild(el("p", "empty-msg m-empty", "이 달 내역이 없어요."));
+}
+
+// 폼의 칩: [지출][수입]  [고정][변동]  [식비][카페]…
+function renderMoneyFormChips() {
+  const box = document.getElementById("moneyChips");
+  box.innerHTML = "";
+  const group = () => el("span", "m-chip-group");
+
+  const ioGroup = group();
+  ioGroup.append(
+    moneyChip("지출", moneyForm.io === "out", () => { moneyForm.io = "out"; moneyForm.category = "식비"; renderMoneyFormChips(); }),
+    moneyChip("수입", moneyForm.io === "in", () => { moneyForm.io = "in"; moneyForm.category = "급여"; renderMoneyFormChips(); }),
+  );
+  const fixedGroup = group();
+  fixedGroup.append(
+    moneyChip("고정", moneyForm.fixed, () => { moneyForm.fixed = true; renderMoneyFormChips(); }),
+    moneyChip("변동", !moneyForm.fixed, () => { moneyForm.fixed = false; renderMoneyFormChips(); }),
+  );
+  const catGroup = group();
+  MONEY_CATEGORIES.forEach((category) => {
+    catGroup.appendChild(moneyChip(category, moneyForm.category === category, () => {
+      moneyForm.category = category;
+      renderMoneyFormChips();
+    }));
+  });
+  box.append(ioGroup, fixedGroup, catGroup);
+}
+
+// 내역 한 줄: [이름 / 카테고리·고정·지출·매달 자동] [−₩9,500] [✕]
+function createMoneyRow(m) {
+  const row = el("div", "m-row " + (m.fixed ? "fixed" : "variable"));
+  const textBox = el("span", "m-row-text");
+  const extraTitle = m.extra_item_id ? extraTitleOf(m.extra_item_id) : "";
+  const meta = `${m.category} · ${m.fixed ? "고정" : "변동"} ${m.io === "in" ? "수입" : "지출"}` +
+               (m.recurring_id ? " · 매달 자동" : "") + (extraTitle ? ` · ${extraTitle}` : "");
+  textBox.append(el("span", "m-name", m.name || m.category), el("span", "m-meta", meta));
+
+  const amount = el("span", "m-amount " + m.io, (m.io === "in" ? "+" : "−") + won(m.amount));
+  const del = el("button", "m-del", "✕");
+  del.type = "button";
+  del.title = "지우기";
+  del.addEventListener("click", () => deleteMoney(m.id));
+  row.append(textBox, amount, del);
+  return row;
+}
+
+// [추가] 내역 한 줄
+function addMoney(event) {
+  event.preventDefault();
+  const nameInput = document.getElementById("moneyName");
+  const amountInput = document.getElementById("moneyAmount");
+  const date = document.getElementById("moneyDate").value;
+  const amount = parseAmount(amountInput.value);
+  if (!parseDateKey(date)) { alert("날짜를 골라 주세요."); return; }
+  if (!amount) { alert("금액을 숫자로 적어 주세요."); amountInput.focus(); return; }
+
+  money.push({
+    id: newId(), date: date, io: moneyForm.io, fixed: moneyForm.fixed,
+    category: moneyForm.category, name: nameInput.value.trim(), amount: amount,
+    recurring_id: null, extra_item_id: null,
+  });
+  nameInput.value = "";
+  amountInput.value = "";
+  nameInput.focus();
+  refresh();
+}
+
+// [지우기] 부대비용에서 온 줄이면 그 품목 체크도 풀기
+function deleteMoney(id) {
+  const row = money.find((m) => m.id === id);
+  if (!row || !confirm(`"${row.name || row.category}" 내역을 지울까요?`)) return;
+  if (row.extra_item_id) {
+    const item = extraItems.find((it) => it.id === row.extra_item_id);
+    if (item) item.checked = false;
+  }
+  money = money.filter((m) => m.id !== id);
+  refresh();
+}
+
+
+// ===== 4) [주별·월별] =====
+function renderMoneyStats(rows) {
+  const box = document.getElementById("money-stats");
+  box.innerHTML = "";
+
+  // 주별: 일요일~토요일, 그 달 안의 날짜만
+  box.appendChild(el("span", "m-section", "WEEKLY"));
+  const table = el("div", "m-table");
+  const head = el("div", "m-trow m-thead");
+  head.append(el("span", "", "주"), el("span", "num", "지출"), el("span", "num", "수입"));
+  table.appendChild(head);
+
+  const lastDay = new Date(viewYear, viewMonth + 1, 0).getDate();
+  let weekNo = 1;
+  for (let day = 1; day <= lastDay; ) {
+    const start = day;
+    const weekday = new Date(viewYear, viewMonth, day).getDay();
+    const end = Math.min(lastDay, day + (6 - weekday));          // 그 주 토요일 (또는 말일)
+    const inWeek = rows.filter((m) => { const d = Number(m.date.slice(8)); return d >= start && d <= end; });
+    const row = el("div", "m-trow");
+    const label = el("span", "", `${weekNo}주 `);
+    label.appendChild(el("small", "", `${viewMonth + 1}/${start}~${end}`));
+    row.append(label,
+      el("span", "num out", won(sumAmount(inWeek.filter((m) => m.io === "out")))),
+      el("span", "num in", won(sumAmount(inWeek.filter((m) => m.io === "in")))));
+    table.appendChild(row);
+    day = end + 1;
+    weekNo++;
+  }
+  box.appendChild(table);
+
+  // 월별: 지출 카테고리 막대 (큰 순서)
+  box.appendChild(el("span", "m-section", "MONTHLY · 지출 카테고리"));
+  const outs = rows.filter((m) => m.io === "out");
+  const byCategory = {};
+  outs.forEach((m) => { byCategory[m.category] = (byCategory[m.category] || 0) + m.amount; });
+  const categories = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
+  const max = categories.length ? categories[0][1] : 1;
+  categories.forEach(([name, amount]) => {
+    const item = el("div", "m-cat");
+    const line = el("div", "m-cat-line");
+    line.append(el("span", "", name), el("span", "num", won(amount)));
+    const bar = el("div", "m-bar");
+    const fill = el("div", "m-bar-fill");
+    fill.style.width = `${Math.max(3, (amount / max) * 100)}%`;
+    bar.appendChild(fill);
+    item.append(line, bar);
+    box.appendChild(item);
+  });
+  if (!categories.length) box.appendChild(el("p", "empty-msg m-empty", "이 달 지출이 없어요."));
+
+  // 고정비 / 변동비 합계
+  const foot = el("div", "m-fixed-foot");
+  const fixedLabel = el("span", "m-legend fixed", "고정비 ");
+  fixedLabel.appendChild(el("b", "num", won(sumAmount(outs.filter((m) => m.fixed)))));
+  const varLabel = el("span", "m-legend variable", "변동비 ");
+  varLabel.appendChild(el("b", "num", won(sumAmount(outs.filter((m) => !m.fixed)))));
+  foot.append(fixedLabel, varLabel);
+  box.appendChild(foot);
+}
+
+
+// ===== 5) [부대비용] 제목 + 품목 체크리스트 =====
+function extraTitleOf(itemId) {
+  const item = extraItems.find((it) => it.id === itemId);
+  const extra = item && extras.find((x) => x.id === item.extra_id);
+  return extra ? extra.title : "";
+}
+
+function renderExtras() {
+  const box = document.getElementById("extraCards");
+  box.innerHTML = "";
+  // 새 부대비용 폼의 날짜 기본값
+  const dateInput = document.getElementById("extraDate");
+  if (!dateInput.value) dateInput.value = selectedKey || toDateKey(new Date());
+
+  [...extras].sort((a, b) => (a.date < b.date ? 1 : -1)).forEach((extra) => box.appendChild(createExtraCard(extra)));
+  if (!extras.length) box.appendChild(el("p", "empty-msg m-empty", "아직 부대비용이 없어요. 아래에서 제목을 써서 만들어 보세요."));
+}
+
+function createExtraCard(extra) {
+  const items = extraItems.filter((it) => it.extra_id === extra.id);
+  const paid = items.filter((it) => it.checked);
+  const card = el("div", "extra-card");
+
+  // 제목 줄: 제목 · 날짜 · 결제 2/4 · ✕
+  const head = el("div", "extra-head");
+  head.appendChild(el("span", "extra-title", extra.title));
+  head.appendChild(el("span", "extra-progress", `${dateLabel(extra.date)} · 결제 ${paid.length}/${items.length}`));
+  const del = el("button", "m-del", "✕");
+  del.type = "button";
+  del.title = "부대비용 지우기";
+  del.addEventListener("click", () => deleteExtra(extra.id));
+  head.appendChild(del);
+  card.appendChild(head);
+
+  // 품목: [□ 체크] 이름 비용 ✕
+  items.forEach((item) => {
+    const row = el("div", "extra-item" + (item.checked ? " checked" : ""));
+    const check = el("button", "extra-check", item.checked ? "✓" : "");
+    check.type = "button";
+    check.title = item.checked ? "결제 취소" : "결제했어요 (그날 지출로 추가)";
+    check.addEventListener("click", () => toggleExtraItem(item.id));
+    const remove = el("button", "m-del", "✕");
+    remove.type = "button";
+    remove.title = "품목 지우기";
+    remove.addEventListener("click", () => deleteExtraItem(item.id));
+    row.append(check, el("span", "extra-name", item.name), el("span", "num", won(item.cost)), remove);
+    card.appendChild(row);
+  });
+
+  // 품목 추가 줄
+  const add = el("form", "extra-add");
+  const nameInput = el("input");
+  nameInput.placeholder = "품목";
+  nameInput.maxLength = 40;
+  const costInput = el("input", "num");
+  costInput.placeholder = "비용";
+  costInput.inputMode = "numeric";
+  const addBtn = el("button", "m-add-btn", "+");
+  addBtn.type = "submit";
+  addBtn.title = "품목 추가";
+  add.append(nameInput, costInput, addBtn);
+  add.addEventListener("submit", (e) => {
+    e.preventDefault();
+    addExtraItem(extra.id, nameInput.value.trim(), parseAmount(costInput.value));
+  });
+  card.appendChild(add);
+
+  // 합계 줄
+  const foot = el("div", "extra-foot");
+  foot.appendChild(el("span", "", `결제 완료 ${won(sumCost(paid))}`));
+  const total = el("span", "", "합계 ");
+  total.appendChild(el("b", "num", won(sumCost(items))));
+  foot.appendChild(total);
+  card.appendChild(foot);
+  return card;
+}
+
+function sumCost(items) {
+  return items.reduce((total, it) => total + it.cost, 0);
+}
+
+// 새 부대비용 묶음
+function addExtra(event) {
+  event.preventDefault();
+  const titleInput = document.getElementById("extraTitle");
+  const date = document.getElementById("extraDate").value;
+  const title = titleInput.value.trim();
+  if (!title) { titleInput.focus(); return; }
+  if (!parseDateKey(date)) { alert("결제할 날짜를 골라 주세요."); return; }
+  extras.push({ id: newId(), title: title, date: date });
+  titleInput.value = "";
+  refresh();
+}
+
+function addExtraItem(extraId, name, cost) {
+  if (!name) { alert("품목 이름을 적어 주세요."); return; }
+  extraItems.push({ id: newId(), extra_id: extraId, name: name, cost: cost, checked: false });
+  refresh();
+}
+
+// 체크하면 그 묶음 날짜의 변동 지출로 추가, 체크를 풀면 그 지출도 지움 (PRD F-27)
+function toggleExtraItem(itemId) {
+  const item = extraItems.find((it) => it.id === itemId);
+  const extra = item && extras.find((x) => x.id === item.extra_id);
+  if (!extra) return;
+  item.checked = !item.checked;
+  money = money.filter((m) => m.extra_item_id !== item.id);
+  if (item.checked) {
+    money.push({
+      id: newId(), date: extra.date, io: "out", fixed: false, category: EXTRA_CATEGORY,
+      name: item.name, amount: item.cost, recurring_id: null, extra_item_id: item.id,
+    });
+  }
+  refresh();
+}
+
+function deleteExtraItem(itemId) {
+  const item = extraItems.find((it) => it.id === itemId);
+  if (!item || !confirm(`"${item.name}" 품목을 지울까요?${item.checked ? " (내역의 지출도 지워져요)" : ""}`)) return;
+  extraItems = extraItems.filter((it) => it.id !== itemId);
+  money = money.filter((m) => m.extra_item_id !== itemId);
+  refresh();
+}
+
+function deleteExtra(extraId) {
+  const extra = extras.find((x) => x.id === extraId);
+  if (!extra || !confirm(`"${extra.title}" 부대비용을 지울까요? (품목과 결제한 지출도 함께 지워져요)`)) return;
+  const itemIds = extraItems.filter((it) => it.extra_id === extraId).map((it) => it.id);
+  extraItems = extraItems.filter((it) => it.extra_id !== extraId);
+  money = money.filter((m) => !itemIds.includes(m.extra_item_id));
+  extras = extras.filter((x) => x.id !== extraId);
+  refresh();
+}
+
+
+// ===== 6) [매달 자동] 고정비 규칙 =====
+function renderRecurring() {
+  // 빠른 입력 칩: 월세·관리비·통신비·보험·적금
+  const presets = document.getElementById("recurringPresets");
+  presets.innerHTML = "";
+  RECURRING_PRESETS.forEach(([name, category]) => {
+    presets.appendChild(moneyChip(name, false, () => {
+      document.getElementById("recurringName").value = name;
+      document.getElementById("recurringCategory").value = category;
+      document.getElementById("recurringAmount").focus();
+    }));
+  });
+
+  // 카테고리 선택칸 (처음 한 번만 채움)
+  const select = document.getElementById("recurringCategory");
+  if (!select.options.length) {
+    MONEY_CATEGORIES.forEach((category) => select.appendChild(new Option(category, category)));
+  }
+
+  const list = document.getElementById("recurringRows");
+  list.innerHTML = "";
+  [...recurring].sort((a, b) => a.day - b.day).forEach((rule) => {
+    const row = el("div", "m-row fixed");
+    const textBox = el("span", "m-row-text");
+    textBox.append(el("span", "m-name", rule.name), el("span", "m-meta", `${rule.category} · 매달 ${rule.day}일`));
+    const del = el("button", "m-del", "✕");
+    del.type = "button";
+    del.title = "규칙 지우기";
+    del.addEventListener("click", () => deleteRecurring(rule.id));
+    row.append(textBox, el("span", "m-amount out", "−" + won(rule.amount)), del);
+    list.appendChild(row);
+  });
+  if (!recurring.length) list.appendChild(el("p", "empty-msg m-empty", "규칙이 없어요. 위 칩을 눌러 빠르게 넣어 보세요."));
+}
+
+function addRecurring(event) {
+  event.preventDefault();
+  const name = document.getElementById("recurringName").value.trim();
+  const category = document.getElementById("recurringCategory").value;
+  const day = Math.min(31, Math.max(1, parseInt(document.getElementById("recurringDay").value, 10) || 1));
+  const amount = parseAmount(document.getElementById("recurringAmount").value);
+  if (!name || !amount) { alert("이름과 금액을 적어 주세요."); return; }
+  recurring.push({ id: newId(), name: name, category: category, amount: amount, day: day, last_month: "" });
+  document.getElementById("recurringName").value = "";
+  document.getElementById("recurringAmount").value = "";
+  applyRecurring();     // 이번 달 것부터 바로 들어감
+  refresh();
+}
+
+// 규칙만 지움 (이미 들어간 내역은 남김 → 지우려면 [내역]에서 ✕)
+function deleteRecurring(id) {
+  const rule = recurring.find((r) => r.id === id);
+  if (!rule || !confirm(`"${rule.name}" 매달 자동을 멈출까요? (이미 들어간 내역은 남아요)`)) return;
+  recurring = recurring.filter((r) => r.id !== id);
+  refresh();
+}
+
+// 이번 달에 아직 안 넣은 규칙을 고정 지출로 추가 (앱을 열 때 한 번)
+// ※ 번호를 규칙+달로 정해서(같은 달이면 같은 번호) 두 기기에서 동시에 넣어도 한 줄만 남음
+// ※ last_month 에 넣은 달을 적어 두어, 내역에서 지운 줄이 다시 생기지 않음
+function applyRecurring() {
+  const now = new Date();
+  const monthKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  let changed = false;
+
+  recurring.forEach((rule) => {
+    if (rule.last_month === monthKey) return;
+    const id = rule.id * 1000 + (now.getFullYear() % 10) * 12 + now.getMonth();
+    if (!money.some((m) => m.id === id)) {
+      money.push({
+        id: id, date: `${monthKey}-${pad(Math.min(rule.day, lastDay))}`, io: "out", fixed: true,
+        category: rule.category, name: rule.name, amount: rule.amount, recurring_id: rule.id, extra_item_id: null,
+      });
+    }
+    rule.last_month = monthKey;
+    changed = true;
+  });
+  if (changed) saveMoney();
+}

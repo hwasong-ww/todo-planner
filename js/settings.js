@@ -17,8 +17,33 @@ const todoMemo = document.getElementById("todoMemo");
 const todoList = document.getElementById("todoList");
 const emptyMsg = document.getElementById("emptyMsg");
 const dayStats = document.getElementById("dayStats");
+// 일기 칸 (js/diary.js 에서 사용)
+const diaryTitle = document.getElementById("diaryTitle");
+const diaryBody = document.getElementById("diaryBody");
+const diaryStatus = document.getElementById("diaryStatus");
+const diaryDeleteBtn = document.getElementById("diaryDeleteBtn");
+const diaryRead = document.getElementById("diaryRead");       // 일기 읽기 화면 (줄마다 ㄴ 번역 화살표)
+const transChips = document.getElementById("transChips");     // 번역 칩 [日本][EN] │ [한줄][전체]
+// 가계부·일기 목록 화면 (js/money.js, js/calendar.js)
+const moneyView = document.getElementById("moneyView");
+const listView = document.getElementById("listView");
+// 로그인 화면·계정 줄 (js/auth.js)
+const authView = document.getElementById("authView");
+const accountBar = document.getElementById("accountBar");
 
 const STORAGE_KEY = "calendarTodos";   // localStorage 저장 이름
+const DIARY_KEY = "calendarDiary";    // 일기 저장 이름 (할일과 따로 저장)
+// 가계부 저장 이름 (이 기기에만 저장할 때 / 로그인했을 때는 이 이름 + "@사용자번호"로 임시 보관)
+const MONEY_KEY = "calendarMoney";           // 가계부 내역
+const RECURRING_KEY = "calendarRecurring";   // 매달 자동 고정비 규칙
+const EXTRAS_KEY = "calendarExtras";         // 부대비용 묶음
+const EXTRA_ITEMS_KEY = "calendarExtraItems";// 부대비용 품목
+
+// 가계부 카테고리 (PRD F-24). 부대비용은 체크한 품목이 자동으로 들어갈 때만 씀
+const MONEY_CATEGORIES = ["식비", "카페", "교통", "주거", "관리비", "통신", "구독", "보험", "저축", "경조사", "급여", "기타"];
+const EXTRA_CATEGORY = "부대비용";
+// 매달 자동 고정비를 빠르게 넣는 버튼 (이름, 카테고리)
+const RECURRING_PRESETS = [["월세", "주거"], ["관리비", "관리비"], ["통신비", "통신"], ["보험", "보험"], ["적금", "저축"]];
 const WEEK_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
 // 영어 이름: 필기체 제목에 사용 (달력 "December", 상세 "Wednesday")
 const MONTH_EN = ["January", "February", "March", "April", "May", "June",
@@ -28,6 +53,12 @@ const MAX_PREVIEW = 3;                  // 달력 칸에 보여줄 할일 최대
 
 // ----- 상태 변수 (지금 화면이 어떤 상태인지 기억) -----
 let data = {};               // 전체 할일 데이터 (날짜 키 → 배열)
+let diary = {};              // 전체 일기 데이터 (날짜 키 → { title, lines: [{ ko, ja, jaSrc, en, enSrc }], full, updatedAt })
+let money = [];              // 가계부 내역 [{ id, date, io, fixed, category, name, amount, recurring_id, extra_item_id }]
+let recurring = [];          // 매달 자동 규칙 [{ id, name, category, amount, day, last_month }]
+let extras = [];             // 부대비용 묶음 [{ id, title, date }]
+let extraItems = [];         // 부대비용 품목 [{ id, extra_id, name, cost, checked }]
+let routeView = "day";       // 오른쪽(작은 화면은 아래) 화면: "day" 할일·일기 / "money" 가계부 / "list" 일기 목록
 let viewYear = 0;            // 달력에 보이는 연도
 let viewMonth = 0;           // 달력에 보이는 달 (0 = 1월, 11 = 12월. JS Date 규칙)
 let selectedKey = "";        // 상세 화면에서 보고 있는 날짜 키 ("" = 선택 안 함)

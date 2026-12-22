@@ -45,6 +45,26 @@ function renderCalendar() {
     num.textContent = date.getDate();
     cell.appendChild(num);
 
+    // 일기가 있는 날: 오른쪽 위에 작은 펜 표시 (F-17)
+    if (getDiary(key)) {
+      const mark = document.createElement("span");
+      mark.className = "diary-mark";
+      mark.textContent = "✎";
+      mark.title = "일기 있음";
+      cell.appendChild(mark);
+    }
+
+    // 그날 지출 합계: 오른쪽 아래 작은 빨간 숫자 (예: −5.9만, js/money.js)
+    const spend = daySpend(key);
+    if (spend > 0) {
+      const spendMark = document.createElement("span");
+      spendMark.className = "spend-mark";
+      spendMark.textContent = "−" + shortWon(spend);
+      spendMark.title = `지출 ${won(spend)}`;
+      cell.appendChild(spendMark);
+      cell.classList.add("has-spend");   // 아래쪽에 숫자 자리 비우기
+    }
+
     // 할일 미리보기 (시간순 최대 3개 + "+N개")
     const todos = sortTodos(getTodos(key));
     todos.slice(0, MAX_PREVIEW).forEach((todo) => {
@@ -73,6 +93,8 @@ function changeMonth(step) {
   if (viewMonth < 0) { viewMonth = 11; viewYear--; }
   if (viewMonth > 11) { viewMonth = 0; viewYear++; }
   renderCalendar();
+  renderMoney();        // 가계부·일기 목록도 같은 달로
+  renderDiaryList();
 }
 
 // 오늘이 있는 달로 이동하고 오늘 날짜 열기
@@ -100,10 +122,38 @@ function backToCalendar() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// 주소의 #날짜를 읽고 알맞은 화면 보여주기
+// 오른쪽(작은 화면은 아래) 화면 바꾸기: "day" 할일·일기 / "money" 가계부 / "list" 일기 목록
+function setRouteView(view) {
+  routeView = view;
+  document.body.classList.toggle("view-money", view === "money");
+  document.body.classList.toggle("view-list", view === "list");
+  updateTabBar();
+}
+
+// 하단 탭에서 지금 화면 표시 (main.js 에서 탭 버튼 연결)
+function updateTabBar() {
+  const todayKey = toDateKey(new Date());
+  const active = routeView === "money" ? "money" : routeView === "list" ? "list" :
+                 selectedKey === todayKey ? "today" : "calendar";
+  document.querySelectorAll("#tabBar button").forEach((button) => {
+    button.setAttribute("aria-current", button.dataset.tab === active ? "page" : "false");
+  });
+}
+
+// 주소의 #날짜(또는 #money, #list)를 읽고 알맞은 화면 보여주기
 function handleRoute() {
   const key = location.hash.slice(1);       // 맨 앞 "#" 빼기
   const date = parseDateKey(key);
+
+  // 가계부·일기 목록: 고른 날짜는 그대로 두고 화면만 바꿈
+  if (key === "money" || key === "list") {
+    setRouteView(key);
+    renderCalendar();
+    if (key === "money") renderMoney(); else renderDiaryList();
+    if (window.innerWidth <= 900) window.scrollTo({ top: 0 });
+    return;
+  }
+  setRouteView("day");
 
   if (date) {
     selectedKey = key;
@@ -116,6 +166,8 @@ function handleRoute() {
     // 필기체 "Wednesday" + 작은 "12월 9일 수요일"
     setTitle(dayTitle, WEEK_EN[date.getDay()], `${date.getMonth() + 1}월 ${date.getDate()}일 ${WEEK_NAMES[date.getDay()]}요일`);
     renderDayList();
+    diaryEditing = false;             // 다른 날짜로 가면 일기는 읽기 화면부터
+    renderDiary();                    // 그날 일기 채우기 (js/diary.js)
     if (window.innerWidth > 900) {
       todoText.focus();               // PC: 입력칸에 바로 커서
     } else if (openedFromCalendar) {
@@ -130,6 +182,7 @@ function handleRoute() {
     dayTitle.textContent = "날짜를 선택하세요";
   }
   renderCalendar();
+  updateTabBar();
 }
 
 

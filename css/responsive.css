@@ -12,6 +12,31 @@
   .cal-header h1 strong { font-size: 3.6rem; }
   .day-cell { min-height: 80px; }
   .preview { font-size: 1rem; }
+
+  /* 하단 탭: 화면 아래에 고정, 아이콘 위 + 글자 아래 */
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .tab-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    max-width: none;
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: var(--card);
+    border-top: 1px solid var(--line);
+  }
+  .tab-bar button { flex-direction: column; gap: 2px; min-height: 58px; padding: 0; border: none; border-radius: 0; font-size: 0.75rem; color: var(--on-card-muted); }
+  .tab-bar button[aria-current="page"] { color: var(--on-card); }
+  body:not([data-month="12"]) .tab-bar button { color: var(--muted); }
+  body:not([data-month="12"]) .tab-bar button[aria-current="page"] { color: var(--ink); }
+  .tab-bar svg { width: 21px; height: 21px; }
+
+  /* 가계부·일기 목록을 볼 때는 달력을 숨기고 그 화면만 */
+  body.view-money .calendar-view, body.view-list .calendar-view { display: none; }
 }
 
 /* ===== 폭 520px 이하 (휴대폰) ===== */
@@ -30,4 +55,14 @@
   .form-row { flex-wrap: wrap; }
   .add-btn { width: 100%; }
   .back-btn { position: static; margin-bottom: 4px; }
+  .money-view, .list-view { padding: 18px 12px 14px; border-radius: 18px; }
+  .side-header h2 strong { font-size: 2.5rem; }
+  .spend-mark { font-size: 0.55rem; right: 2px; bottom: 1px; letter-spacing: -0.04em; }
+  .day-cell.has-spend { padding-bottom: 12px; }
+  #moneyAmount, #recurringAmount { width: 90px; }
+}
+
+/* 가계부 폼의 버튼은 날짜 칸 옆에 (위 520px 규칙의 .add-btn 100% 를 되돌림) */
+@media (max-width: 520px) {
+  .money-form .add-btn { width: auto; }
 }
