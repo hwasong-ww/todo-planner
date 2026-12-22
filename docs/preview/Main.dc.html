@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>다이어리 기능별 작동 미리보기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:wght@500;600&family=Nanum+Pen+Script&family=Gowun+Batang:wght@400;700&family=Zen+Old+Mincho:wght@400&family=Noto+Sans+KR:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Gothic:wght@400;700&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#4A6391}a:hover{color:#2F2D2A}
+button{cursor:pointer}
+input::placeholder,textarea::placeholder{color:#6B665F}
+</style>
+</helmet>
+<div style="width: 1320px; height: 1040px; box-sizing: border-box; padding: 40px 48px; background: #F1EFEA; display: flex; gap: 56px; font-family: 'Gowun Batang', serif; color: #2F2D2A">
+
+  <!-- ===== 왼쪽: 휴대폰 화면 ===== -->
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0">
+    <div style="width: 390px; height: 800px; box-sizing: border-box; border-radius: 40px; border: 10px solid #2F2D2A; background: #ECEAE4; overflow: hidden; display: flex; flex-direction: column">
+
+      <!-- 화면 내용 -->
+      <div style="flex: 1; overflow-y: auto; padding: 22px 20px 16px; box-sizing: border-box">
+
+        <!-- 1. 로그인 -->
+        <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 14px; padding-top: 70px">
+            <div style="text-align: center; font-family: 'Pinyon Script', cursive; font-size: 58px; line-height: 1.1">My Planner</div>
+            <div style="text-align: center; font-family: 'Cormorant Garamond', serif; letter-spacing: 0.25em; font-size: 14px; color: #6B665F">TO-DO &amp; DIARY</div>
+            <label style="display: flex; flex-direction: column; gap: 4px; margin-top: 34px; font-size: 13px; color: #6B665F">이메일
+              <input type="email" value="me@example.com" style="border: none; border-bottom: 1px solid #77726B; background: transparent; padding: 8px 2px; font-family: 'Gowun Batang', serif; font-size: 16px; color: #2F2D2A">
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #6B665F">비밀번호
+              <input type="password" value="password" style="border: none; border-bottom: 1px solid #77726B; background: transparent; padding: 8px 2px; font-size: 16px; color: #2F2D2A">
+            </label>
+            <button type="button" onClick="{{ doLogin }}" style="margin-top: 18px; height: 48px; border: none; border-radius: 8px; background: #2F2D2A; color: #F7F5F0; font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600; letter-spacing: 0.2em">LOG IN</button>
+            <div style="text-align: center; font-size: 13px; color: #6B665F">처음이면 같은 칸에 입력하고 [가입]</div>
+          </div>
+        </sc-if>
+
+        <!-- 2. 달력 -->
+        <sc-if value="{{ isCalendar }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <sc-if value="{{ showMigrate }}" hint-placeholder-val="{{ true }}">
+              <div style="border: 1px solid #77726B; border-radius: 10px; padding: 10px 12px; background: #F7F5F0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5">
+                <div>이 기기에 저장된 <b>할일 3개, 일기 1편</b>이 있어요. 내 계정으로 옮길까요?</div>
+                <div style="display: flex; gap: 8px">
+                  <button type="button" onClick="{{ doMigrate }}" style="min-height: 36px; padding: 0 14px; border: none; border-radius: 6px; background: #2F2D2A; color: #F7F5F0; font-family: 'Gowun Batang', serif; font-size: 13px">옮기기</button>
+                  <button type="button" onClick="{{ doMigrate }}" style="min-height: 36px; padding: 0 14px; border: 1px solid #77726B; border-radius: 6px; background: transparent; font-family: 'Gowun Batang', serif; font-size: 13px; color: #2F2D2A">나중에</button>
+                </div>
+              </div>
+            </sc-if>
+            <div style="text-align: center; font-family: 'Pinyon Script', cursive; font-size: 54px; line-height: 1">December</div>
+            <div style="text-align: center; font-family: 'Cormorant Garamond', serif; letter-spacing: 0.3em; font-size: 14px; color: #6B665F">2026</div>
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid #77726B; border-left: 1px solid #77726B; margin-top: 4px">
+              <sc-for list="{{ weekNames }}" as="w" hint-placeholder-count="7">
+                <div style="{{ w.style }}">{{ w.label }}</div>
+              </sc-for>
+              <sc-for list="{{ days }}" as="d" hint-placeholder-count="35">
+                <button type="button" onClick="{{ d.open }}" aria-label="{{ d.aria }}" style="{{ d.style }}">
+                  <span style="display: flex; justify-content: space-between; align-items: center; width: 100%">
+                    <span style="{{ d.numStyle }}">{{ d.num }}</span>
+                    <span style="font-size: 11px; color: #6B665F">{{ d.pen }}</span>
+                  </span>
+                  <span style="display: flex; gap: 2px">
+                    <sc-for list="{{ d.dots }}" as="c" hint-placeholder-count="1">
+                      <span style="{{ c.style }}"></span>
+                    </sc-for>
+                  </span>
+                  <span style="margin-top: auto; align-self: flex-end; font-family: {{ numFont }}; font-variant-numeric: tabular-nums; font-size: 10px; font-weight: 500; color: #8E2B25; letter-spacing: -0.02em">{{ d.spend }}</span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="font-size: 12px; color: #6B665F; line-height: 1.5">색 점 = 할일, ✎ = 일기, 오른쪽 아래 빨간 숫자 = 그날 지출. 날짜를 누르면 그날로.</div>
+          </div>
+        </sc-if>
+
+        <!-- 3. 오늘 (할일) -->
+        <sc-if value="{{ isToday }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column">
+            <div style="text-align: center; font-family: 'Pinyon Script', cursive; font-size: 50px; line-height: 1.1; color: #742727">{{ dayEn }}</div>
+            <div style="text-align: center; font-family: 'Cormorant Garamond', serif; letter-spacing: 0.2em; font-size: 14px; color: #6B665F; margin-bottom: 12px">{{ dayKo }}</div>
+            <div style="border-top: 1px solid #77726B; border-bottom: 1px solid #77726B; padding: 8px 0 10px; display: flex; gap: 8px; align-items: center">
+              <input type="text" placeholder="할일을 입력하세요" style="flex: 1; min-width: 0; border: none; border-bottom: 1px solid #77726B; background: transparent; font-family: 'Nanum Pen Script', cursive; font-size: 22px; padding: 6px 2px; color: #2F2D2A">
+              <button type="button" style="height: 40px; padding: 0 14px; border: none; border-radius: 6px; background: #2F2D2A; color: #F7F5F0; font-family: 'Cormorant Garamond', serif; font-weight: 600; letter-spacing: 0.12em">ADD</button>
+            </div>
+            <sc-if value="{{ notDemoDay }}" hint-placeholder-val="{{ false }}">
+              <div style="font-family: 'Nanum Pen Script', cursive; font-size: 22px; text-align: center; color: #6B665F; padding: 18px 0">이 날의 할일이 여기에 보여요 (미리보기는 15일만 예시)</div>
+            </sc-if>
+            <sc-if value="{{ isDemoDay }}" hint-placeholder-val="{{ true }}">
+            <sc-for list="{{ todos }}" as="t" hint-placeholder-count="3">
+              <button type="button" onClick="{{ t.toggle }}" style="display: flex; align-items: center; gap: 12px; min-height: 54px; border: none; border-bottom: 1px solid #B9B4AC; background: transparent; padding: 6px 0; text-align: left; width: 100%">
+                <span style="{{ t.boxStyle }}">{{ t.check }}</span>
+                <span style="display: flex; flex-direction: column; flex: 1">
+                  <span style="{{ t.textStyle }}">{{ t.text }}</span>
+                  <span style="font-family: 'Cormorant Garamond', serif; font-size: 13px; letter-spacing: 0.08em; color: #6B665F">{{ t.time }}</span>
+                </span>
+              </button>
+            </sc-for>
+            </sc-if>
+            <div style="text-align: right; margin-top: 10px; font-family: 'Cormorant Garamond', serif; font-size: 14px; color: #6B665F">{{ todoStats }}</div>
+            <a href="#" onClick="{{ goDiary }}" style="margin-top: 18px; display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #77726B; border-radius: 8px; text-decoration: none; color: #2F2D2A; font-size: 14px">이 날의 일기 쓰기 →</a>
+          </div>
+        </sc-if>
+
+        <!-- 4. 일기 -->
+        <sc-if value="{{ isDiary }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline">
+              <span style="font-family: 'Cormorant Garamond', serif; letter-spacing: 0.25em; font-size: 15px; font-weight: 600; color: #6B665F">DIARY</span>
+              <span style="font-size: 13px; color: #6B665F">12월 15일 화요일</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px">
+              <sc-for list="{{ langs }}" as="l" hint-placeholder-count="2">
+                <button type="button" onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" aria-label="{{ l.aria }}" style="{{ l.style }}">{{ l.label }}</button>
+              </sc-for>
+              <span aria-hidden="true" style="width: 1px; height: 24px; background: #B9B4AC; margin: 0 4px"></span>
+              <sc-for list="{{ modes }}" as="md" hint-placeholder-count="2">
+                <button type="button" onClick="{{ md.pick }}" aria-pressed="{{ md.on }}" aria-label="{{ md.aria }}" style="{{ md.style }}">{{ md.label }}</button>
+              </sc-for>
+            </div>
+            <input type="text" value="일기 기능을 만든 날" aria-label="일기 제목" style="border: none; border-bottom: 1px solid #77726B; background: transparent; font-family: 'Nanum Pen Script', cursive; font-size: 26px; padding: 4px 2px; color: #2F2D2A">
+            <sc-if value="{{ isLineMode }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column">
+              <sc-for list="{{ lines }}" as="ln" hint-placeholder-count="3">
+                <div style="display: flex; flex-direction: column; border-bottom: 1px solid #B9B4AC; padding: 4px 0 6px">
+                  <span style="font-family: 'Nanum Pen Script', cursive; font-size: 23px; line-height: 1.3; color: #2F2D2A">{{ ln.text }}</span>
+                  <button type="button" onClick="{{ ln.translate }}" aria-label="{{ ln.aria }}" style="{{ ln.btnStyle }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 4v11h12M14 11l4 4-4 4"></path></svg>
+                    <span style="{{ ln.transStyle }}">{{ ln.trans }}</span>
+                  </button>
+                </div>
+              </sc-for>
+            </div>
+            </sc-if>
+            <sc-if value="{{ isAllMode }}" hint-placeholder-val="{{ false }}">
+              <div style="font-family: 'Nanum Pen Script', cursive; font-size: 23px; line-height: 32px; color: #2F2D2A; white-space: pre-line; background: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #B9B4AC 31px, #B9B4AC 32px)">{{ koAll }}</div>
+              <sc-if value="{{ hasAllTrans }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; gap: 6px; align-items: flex-start; padding: 4px 0 2px 4px; color: #4A6391">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><path d="M6 4v11h12M14 11l4 4-4 4"></path></svg>
+                  <span style="font-family: 'Zen Old Mincho', 'Gowun Batang', serif; font-size: 14px; line-height: 1.7; color: #3D527A; white-space: pre-line">{{ transAll }}</span>
+                </div>
+              </sc-if>
+            </sc-if>
+            <sc-if value="{{ isAllMode }}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{ translateAll }}" style="min-height: 44px; border: none; border-radius: 22px; background: #4A6391; color: #F7F5F0; font-family: 'Gowun Batang', serif; font-size: 14px">{{ allLabel }}</button>
+            </sc-if>
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #6B665F; margin-top: 2px">
+              <span>저장됨 오후 4:20 · 모든 기기에 반영</span>
+              <span style="color: #B8372F">일기 지우기</span>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- 5. 일기 목록 -->
+        <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column">
+            <div style="text-align: center; font-family: 'Pinyon Script', cursive; font-size: 50px; line-height: 1.1">Diary</div>
+            <div style="text-align: center; font-family: 'Cormorant Garamond', serif; letter-spacing: 0.2em; font-size: 14px; color: #6B665F; margin-bottom: 10px">2026년 12월 · 3편</div>
+            <sc-for list="{{ entries }}" as="e" hint-placeholder-count="3">
+              <button type="button" onClick="{{ goDiary }}" style="display: flex; gap: 12px; align-items: flex-start; border: none; border-top: 1px solid #B9B4AC; background: transparent; padding: 12px 0; text-align: left; width: 100%; color: #2F2D2A">
+                <span style="display: flex; flex-direction: column; align-items: center; width: 38px; flex-shrink: 0">
+                  <span style="font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 600; line-height: 1">{{ e.day }}</span>
+                  <span style="font-family: 'Cormorant Garamond', serif; font-size: 12px; letter-spacing: 0.1em; color: #6B665F">{{ e.week }}</span>
+                </span>
+                <span style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0">
+                  <span style="font-family: 'Nanum Pen Script', cursive; font-size: 23px; line-height: 1.1">{{ e.title }}</span>
+                  <span style="font-size: 13px; color: #4D4943; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ e.first }}</span>
+                  <span style="font-size: 12px; color: #6B665F">{{ e.meta }}</span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- 7. 가계부 -->
+        <sc-if value="{{ isMoney }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div style="text-align: center; font-family: 'Pinyon Script', cursive; font-size: 48px; line-height: 1.05">Budget</div>
+            <div style="text-align: center; font-family: 'Cormorant Garamond', serif; letter-spacing: 0.2em; font-size: 14px; color: #6B665F; margin-top: -6px">2026년 12월</div>
+            <!-- 이번 달 총계 -->
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #77726B; border-bottom: 1px solid #77726B">
+              <div style="display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 2px"><span style="font-size: 12px; color: #6B665F">수입</span><span style="font-family: {{ numFont }}; font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 500; color: #3D527A">{{ mIn }}</span></div>
+              <div style="display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 2px; border-left: 1px solid #B9B4AC; border-right: 1px solid #B9B4AC"><span style="font-size: 12px; color: #6B665F">지출</span><span style="font-family: {{ numFont }}; font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 500; color: #8E2B25">{{ mOut }}</span></div>
+              <div style="display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 2px"><span style="font-size: 12px; color: #6B665F">남은 돈</span><span style="font-family: {{ numFont }}; font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 500">{{ mLeft }}</span></div>
+            </div>
+            <!-- 하위 칩 -->
+            <div style="display: flex; gap: 6px">
+              <sc-for list="{{ moneyTabs }}" as="mt" hint-placeholder-count="3">
+                <button type="button" onClick="{{ mt.pick }}" aria-pressed="{{ mt.on }}" style="{{ mt.style }}">{{ mt.label }}</button>
+              </sc-for>
+            </div>
+
+            <!-- (1) 내역 -->
+            <sc-if value="{{ isMoneyList }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <div style="display: flex; align-items: center; gap: 6px">
+                  <sc-for list="{{ flowChips }}" as="fc" hint-placeholder-count="3">
+                    <button type="button" onClick="{{ fc.pick }}" aria-pressed="{{ fc.on }}" style="{{ fc.style }}">{{ fc.label }}</button>
+                  </sc-for>
+                  <span style="flex: 1"></span>
+                  <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #4D4943"><span style="width: 10px; height: 10px; border-radius: 2px; background: #6F5687"></span>고정</span>
+                  <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #4D4943"><span style="width: 10px; height: 10px; border-radius: 2px; background: #C9A65A"></span>변동</span>
+                </div>
+                <div style="border: 1px dashed #77726B; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px">
+                  <div style="display: flex; gap: 6px; align-items: center">
+                    <input type="text" placeholder="내용 (예: 점심)" style="flex: 1; min-width: 0; border: none; border-bottom: 1px solid #77726B; background: transparent; font-family: 'Nanum Pen Script', cursive; font-size: 20px; padding: 2px; color: #2F2D2A">
+                    <input type="text" placeholder="금액" style="width: 80px; border: none; border-bottom: 1px solid #77726B; background: transparent; font-family: {{ numFont }}; font-size: 14px; padding: 2px; text-align: right; color: #2F2D2A">
+                  </div>
+                  <div style="display: flex; gap: 4px; flex-wrap: wrap; font-size: 12px">
+                    <span style="padding: 3px 8px; border-radius: 12px; background: #2F2D2A; color: #F7F5F0">지출</span><span style="padding: 3px 8px; border-radius: 12px; border: 1px solid #B9B4AC">수입</span>
+                    <span style="width: 6px"></span>
+                    <span style="padding: 3px 8px; border-radius: 12px; border: 1px solid #B9B4AC">고정</span><span style="padding: 3px 8px; border-radius: 12px; background: #2F2D2A; color: #F7F5F0">변동</span>
+                    <span style="width: 6px"></span>
+                    <span style="padding: 3px 8px; border-radius: 12px; background: #2F2D2A; color: #F7F5F0">식비</span><span style="padding: 3px 8px; border-radius: 12px; border: 1px solid #B9B4AC">카페</span><span style="padding: 3px 8px; border-radius: 12px; border: 1px solid #B9B4AC">교통</span><span style="padding: 3px 8px; border-radius: 12px; border: 1px solid #B9B4AC">…</span>
+                  </div>
+                </div>
+                <sc-for list="{{ moneyRows }}" as="r" hint-placeholder-count="6">
+                  <div style="display: flex; flex-direction: column">
+                    <sc-if value="{{ r.showDate }}" hint-placeholder-val="{{ false }}">
+                      <div style="font-family: 'Cormorant Garamond', serif; font-size: 13px; letter-spacing: 0.12em; color: #6B665F; padding: 6px 0 2px">{{ r.date }}</div>
+                    </sc-if>
+                    <div style="{{ r.style }}">
+                      <span style="display: flex; flex-direction: column; flex: 1; min-width: 0">
+                        <span style="font-family: 'Nanum Pen Script', cursive; font-size: 21px; line-height: 1.1">{{ r.name }}</span>
+                        <span style="font-size: 11px; color: #4D4943">{{ r.meta }}</span>
+                      </span>
+                      <span style="{{ r.amtStyle }}">{{ r.amount }}</span>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <!-- (2) 주별·월별 총계 -->
+            <sc-if value="{{ isMoneyStats }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 10px">
+                <span style="font-family: 'Cormorant Garamond', serif; font-size: 13px; font-weight: 600; letter-spacing: 0.2em; color: #6B665F">WEEKLY</span>
+                <div style="display: flex; flex-direction: column">
+                  <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; font-size: 12px; color: #6B665F; padding: 4px 0; border-bottom: 1px solid #77726B"><span>주</span><span style="text-align: right">지출</span><span style="text-align: right">수입</span></div>
+                  <sc-for list="{{ weeks }}" as="wk" hint-placeholder-count="5">
+                    <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; padding: 7px 0; border-bottom: 1px solid #B9B4AC; font-size: 14px; align-items: center">
+                      <span>{{ wk.label }} <span style="font-size: 11px; color: #6B665F">{{ wk.range }}</span></span>
+                      <span style="text-align: right; font-family: {{ numFont }}; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 500; color: #8E2B25">{{ wk.out }}</span>
+                      <span style="text-align: right; font-family: {{ numFont }}; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 500; color: #3D527A">{{ wk.inc }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <span style="font-family: 'Cormorant Garamond', serif; font-size: 13px; font-weight: 600; letter-spacing: 0.2em; color: #6B665F; margin-top: 4px">MONTHLY · 지출 카테고리</span>
+                <sc-for list="{{ cats }}" as="ct" hint-placeholder-count="5">
+                  <div style="display: flex; flex-direction: column; gap: 3px">
+                    <div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{ ct.name }}</span><span style="font-family: {{ numFont }}; font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 500">{{ ct.amount }}</span></div>
+                    <div style="height: 8px; border-radius: 4px; background: #DDD9D1; overflow: hidden"><div style="{{ ct.bar }}"></div></div>
+                  </div>
+                </sc-for>
+                <div style="display: flex; gap: 12px; font-size: 13px; color: #4D4943; padding-top: 4px; border-top: 1px solid #B9B4AC">
+                  <span style="display: flex; align-items: center; gap: 4px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #6F5687"></span>고정비 {{ fixedOut }}</span>
+                  <span style="display: flex; align-items: center; gap: 4px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #C9A65A"></span>변동비 {{ varOut }}</span>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- (3) 부대비용 -->
+            <sc-if value="{{ isMoneyExtra }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 12px">
+                <sc-for list="{{ extras }}" as="ex" hint-placeholder-count="2">
+                  <div style="border: 1px solid #77726B; border-radius: 12px; padding: 10px 12px; background: #F2F0EB; display: flex; flex-direction: column">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px; border-bottom: 1px solid #B9B4AC">
+                      <span style="font-family: 'Nanum Pen Script', cursive; font-size: 25px">{{ ex.title }}</span>
+                      <span style="font-size: 12px; color: #6B665F">{{ ex.progress }}</span>
+                    </div>
+                    <sc-for list="{{ ex.items }}" as="it" hint-placeholder-count="3">
+                      <button type="button" onClick="{{ it.toggle }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; border: none; border-bottom: 1px solid #DDD9D1; background: transparent; padding: 2px 0; text-align: left; width: 100%; color: #2F2D2A">
+                        <span style="{{ it.boxStyle }}">{{ it.check }}</span>
+                        <span style="{{ it.nameStyle }}">{{ it.name }}</span>
+                        <span style="font-family: {{ numFont }}; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 500">{{ it.cost }}</span>
+                      </button>
+                    </sc-for>
+                    <div style="display: flex; justify-content: space-between; padding-top: 6px; font-size: 13px">
+                      <span style="color: #4D4943">결제 완료 {{ ex.paid }}</span>
+                      <span>합계 <b style="font-family: {{ numFont }}; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600">{{ ex.total }}</b></span>
+                    </div>
+                  </div>
+                </sc-for>
+                <div style="font-size: 12px; color: #4D4943; line-height: 1.5">체크한(결제한) 품목은 [내역]에 그날 지출로 자동 추가되고, 주별·월별 합계에도 들어갑니다.</div>
+                <div style="min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px dashed #77726B; border-radius: 10px; font-size: 14px; color: #4D4943">+ 새 부대비용 (제목 쓰고 품목 추가)</div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- 6. 홈 화면에 추가 -->
+        <sc-if value="{{ isInstall }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 16px; padding-top: 30px">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+              <div style="width: 76px; height: 76px; border-radius: 18px; background: #742727; display: flex; align-items: center; justify-content: center; font-family: 'Pinyon Script', cursive; font-size: 46px; color: #EEAB46">P</div>
+              <span style="font-size: 13px">My Planner</span>
+            </div>
+            <div style="font-family: 'Nanum Pen Script', cursive; font-size: 26px; text-align: center">홈 화면에 앱처럼 추가하기</div>
+            <ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.55">
+              <li><b>아이폰 Safari</b>: 아래 공유 버튼 → [홈 화면에 추가]</li>
+              <li><b>안드로이드 Chrome</b>: 오른쪽 위 ⋮ → [홈 화면에 추가] 또는 [앱 설치]</li>
+              <li>이제 아이콘을 누르면 주소창 없이 앱처럼 열립니다.</li>
+            </ol>
+            <div style="border: 1px dashed #77726B; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: #4D4943">노트북에서는 같은 주소를 즐겨찾기 하거나, Chrome 주소창의 [설치] 아이콘으로 추가합니다.</div>
+            <button type="button" onClick="{{ goCalendar }}" style="min-height: 46px; border: none; border-radius: 8px; background: #2F2D2A; color: #F7F5F0; font-family: 'Gowun Batang', serif; font-size: 15px">앱 열기</button>
+          </div>
+        </sc-if>
+      </div>
+
+      <!-- 하단 탭 (로그인·설치 화면에서는 숨김) -->
+      <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ false }}">
+        <nav aria-label="하단 탭" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #77726B; background: #E3E0D9">
+          <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="5">
+            <button type="button" onClick="{{ tb.pick }}" style="{{ tb.style }}">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ tb.icon }}"></path></svg>
+              <span>{{ tb.label }}</span>
+            </button>
+          </sc-for>
+        </nav>
+      </sc-if>
+    </div>
+    <div style="font-size: 13px; color: #6B665F">휴대폰 화면 (390px) · 버튼을 눌러 보세요</div>
+  </div>
+
+  <!-- ===== 오른쪽: 기능 설명 ===== -->
+  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+    <div>
+      <div style="font-family: 'Pinyon Script', cursive; font-size: 52px; line-height: 1.1">How it works</div>
+      <h1 style="margin: 4px 0 0; font-size: 22px; font-weight: 700">다이어리 기능별 작동 미리보기</h1>
+      <p style="margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: #4D4943">아래 기능을 고르면 왼쪽 휴대폰이 그 화면으로 바뀝니다. 실제 저장·번역은 되지 않는 미리보기이고, 디자인은 지금 앱(그레이지 플래너)을 따랐습니다.</p>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{ chips }}" as="ch" hint-placeholder-count="6">
+        <button type="button" onClick="{{ ch.pick }}" style="{{ ch.style }}">{{ ch.label }}</button>
+      </sc-for>
+    </div>
+
+    <div style="background: #E3E0D9; border-radius: 18px; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: baseline; gap: 12px">
+        <span style="font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 600; letter-spacing: 0.2em; color: #6B665F">{{ infoNo }}</span>
+        <h2 style="margin: 0; font-size: 22px">{{ infoTitle }}</h2>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 600; letter-spacing: 0.2em; color: #6B665F">HOW IT WORKS</span>
+        <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6">
+          <sc-for list="{{ infoSteps }}" as="s" hint-placeholder-count="4">
+            <li>{{ s }}</li>
+          </sc-for>
+        </ol>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #B9B4AC; padding-top: 14px">
+        <span style="font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 600; letter-spacing: 0.2em; color: #6B665F">BEHIND THE SCENES</span>
+        <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4D4943">{{ infoTech }}</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #B9B4AC; padding-top: 14px">
+        <span style="font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 600; letter-spacing: 0.2em; color: #8E2B25">정할 것</span>
+        <p style="margin: 0; font-size: 14px; line-height: 1.6">{{ infoDecide }}</p>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 600; letter-spacing: 0.2em; color: #6B665F">숫자 글꼴 비교 · 결정: 나눔고딕 · 지금 보는 것: {{ numFontName }}</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ fontChips }}" as="fo" hint-placeholder-count="8">
+          <button type="button" onClick="{{ fo.pick }}" aria-pressed="{{ fo.on }}" style="{{ fo.style }}">
+            <span style="font-size: 12px">{{ fo.label }}</span>
+            <span style="{{ fo.sampleStyle }}">{{ fo.sample }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <span style="font-size: 13px; color: #4D4943">누르면 왼쪽 가계부(06)와 달력 지출 숫자가 그 글꼴로 바뀝니다.</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"numFont":{"editor":"enum","options":["Nanum Gothic","Noto Sans KR","IBM Plex Sans KR","Gowun Batang","Cormorant Garamond"],"default":"Nanum Gothic","section":"숫자 글꼴"},"$preview":{"width":1320,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // 지금 보이는 화면, 기분, 번역 언어, 할일 완료 상태
+    this.state = { screen: 'login', numFont: '', day: 15, moneyTab: 'list', flow: 'all', extraDone: { a0: true, a1: true, a2: false, a3: false, b0: true, b1: false, b2: false }, lang: 'ja', mode: 'line', trans: {}, busy: '', migrated: false, done: [true, false, false] };
+  }
+
+  go(screen) { this.setState({ screen: screen }); }
+
+  renderVals() {
+    const st = this.state;
+    // 가계부·달력 금액 숫자 글꼴 (Tweaks에서 바꿔 볼 수 있음)
+    const numFontName = st.numFont || this.props.numFont || 'Nanum Gothic';
+    const numFont = "'" + numFontName + "', sans-serif";
+    // 오른쪽 '숫자 글꼴 비교' 칩: 누르면 가계부·달력 숫자 글꼴이 바로 바뀜
+    const fontChoices = [
+      { id: 'Noto Sans KR', label: '노토 산스' }, { id: 'IBM Plex Sans KR', label: 'IBM 플렉스' }, { id: 'Nanum Gothic', label: '나눔고딕' },
+      { id: 'Gowun Dodum', label: '고운돋움' }, { id: 'Inter', label: 'Inter' }, { id: 'Gowun Batang', label: '고운바탕' },
+      { id: 'Nanum Myeongjo', label: '나눔명조' }, { id: 'Cormorant Garamond', label: '원래 글꼴' }
+    ];
+    const fontChips = fontChoices.map((f) => {
+      const on = numFontName === f.id;
+      return {
+        label: f.label, sample: '₩1,573,300', on: on,
+        pick: () => this.setState({ numFont: f.id, screen: this.state.screen === 'money' || this.state.screen === 'calendar' ? this.state.screen : 'money' }),
+        style: "display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 52px; padding: 6px 12px; border-radius: 10px; border: 1px solid #2F2D2A; " + (on ? 'background: #2F2D2A; color: #F7F5F0' : 'background: transparent; color: #2F2D2A'),
+        sampleStyle: "font-family: '" + f.id + "', sans-serif; font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 500"
+      };
+    });
+    const ink = '#2F2D2A';
+    const go = (s) => () => this.go(s);
+
+    // ----- 달력 -----
+    const weekNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((l, i) => ({
+      label: l,
+      style: "font-family: 'Cormorant Garamond', serif; font-size: 13px; font-weight: 600; text-align: center; padding: 4px 0; border-right: 1px solid #77726B; border-bottom: 1px solid #77726B; color: " + (i === 0 ? '#AB2A2C' : i === 6 ? '#5470A8' : '#1D1D1F')
+    }));
+    const todoDays = { 3: ['#4A6391'], 9: ['#B8372F', '#55704C'], 15: ['#4A6391', '#9A7A2A', '#6F5687'], 18: ['#55704C'], 24: ['#B8372F'] };
+    const diaryDays = { 10: true, 12: true, 15: true };
+    // 달력 칸에 보일 그날 지출 합계 (가계부 예시와 같은 숫자)
+    const daySpend = { 1: 850000, 3: 59000, 5: 9500, 9: 64000, 10: 13500, 12: 6800, 15: 50000, 16: 12500, 18: 45000, 20: 120000, 25: 180000 };
+    const short = (n) => n >= 10000 ? (Math.round(n / 1000) / 10) + '만' : n.toLocaleString('ko-KR');
+    const days = [];
+    for (let i = 0; i < 35; i++) {
+      const n = i - 1; // 2026-12-01 은 화요일
+      const inMonth = n >= 1 && n <= 31;
+      const num = inMonth ? n : (n < 1 ? 30 + n : n - 31);
+      const col = i % 7;
+      const isToday = inMonth && n === 15;
+      const isSel = inMonth && n === st.day && n !== 15;
+      days.push({
+        num: num,
+        aria: inMonth ? ('12월 ' + n + '일 열기') : '다른 달',
+        pen: inMonth && diaryDays[n] ? '✎' : '',
+        spend: inMonth && daySpend[n] ? '−' + short(daySpend[n]) : '',
+        dots: (inMonth && todoDays[n] ? todoDays[n] : []).map((c) => ({ style: 'width: 6px; height: 6px; border-radius: 50%; background: ' + c })),
+        open: inMonth ? () => this.setState({ screen: 'today', day: n }) : () => {},
+        style: 'min-height: 64px; border: none; border-right: 1px solid #77726B; border-bottom: 1px solid #77726B; padding: 3px 4px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; background: ' + (isToday ? '#F7F5F0' : isSel ? '#F7F5F0; box-shadow: inset 0 0 0 2px #2F2D2A' : inMonth ? '#ECEAE4' : '#E3E0D9'),
+        numStyle: "font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 600; min-width: 22px; text-align: center; border-radius: 50%; " + (isToday ? 'border: 1.5px solid #B8372F; ' : '') + 'color: ' + (!inMonth ? '#A8A39B' : col === 0 ? '#AB2A2C' : col === 6 ? '#5470A8' : '#1D1D1F')
+      });
+    }
+
+    // ----- 할일 -----
+    const todoList = [
+      { text: '일기 기능 확인', time: '09:00', color: '#4A6391' },
+      { text: 'Vercel 가입하기', time: '14:00', color: '#9A7A2A' },
+      { text: 'DeepL 키 준비', time: 'ALL DAY', color: '#6F5687' }
+    ];
+    const todos = todoList.map((t, i) => {
+      const d = st.done[i];
+      return {
+        text: t.text, time: t.time, check: d ? '✓' : '',
+        toggle: () => { const nd = st.done.slice(); nd[i] = !nd[i]; this.setState({ done: nd }); },
+        boxStyle: "width: 18px; height: 18px; flex-shrink: 0; border: 1.5px solid #2F2D2A; border-radius: 2px; display: flex; align-items: center; justify-content: center; font-family: 'Nanum Pen Script', cursive; font-size: 26px; line-height: 0; color: #B8372F",
+        textStyle: "font-family: 'Nanum Pen Script', cursive; font-size: 24px; line-height: 1.1; color: " + t.color + (d ? '; text-decoration: line-through; opacity: 0.5' : '')
+      };
+    });
+    const doneCount = st.done.filter((x) => x).length;
+    // 고른 날짜의 요일 (2026-12-01 = 화요일)
+    const wIdx = (st.day + 1) % 7;
+    const dayEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][wIdx];
+    const dayKo = '12월 ' + st.day + '일 ' + ['일', '월', '화', '수', '목', '금', '토'][wIdx] + '요일';
+    const isDemoDay = st.day === 15;
+
+    // ----- 일기: 번역 언어 선택 + 한 줄씩 번역 -----
+    // 선택 칩: 고른 것은 진한 바탕, 나머지는 테두리만 (오른쪽 기능 칩과 같은 모양)
+    const pill = (on) => "min-height: 40px; padding: 0 16px; border-radius: 20px; font-family: 'Gowun Batang', serif; font-size: 14px; border: 1px solid #2F2D2A; " + (on ? 'background: #2F2D2A; color: #F7F5F0' : 'background: transparent; color: #2F2D2A');
+    const langList = [{ id: 'ja', label: '日本', aria: '일본어로 번역' }, { id: 'en', label: 'EN', aria: '영어로 번역' }];
+    const langs = langList.map((l) => ({ label: l.label, aria: l.aria, on: st.lang === l.id, pick: () => this.setState({ lang: l.id }), style: pill(st.lang === l.id) }));
+    const modeList = [{ id: 'line', label: '한줄', aria: '한 줄씩 번역' }, { id: 'all', label: '전체', aria: '전체 번역' }];
+    const modes = modeList.map((m) => ({ label: m.label, aria: m.aria, on: st.mode === m.id, pick: () => this.setState({ mode: m.id }), style: pill(st.mode === m.id) }));
+    const langName = st.lang === 'en' ? '영어' : '일본어';
+    const lineData = [
+      { ko: '오늘은 다이어리에 일기장을 넣었다.', ja: '今日(きょう)はダイアリーに日記帳(にっきちょう)を入(い)れた。', en: 'Today I added a diary to my planner.' },
+      { ko: '휴대폰에서도 볼 수 있게 만들 예정이다.', ja: 'スマホでも見(み)られるようにする予定(よてい)だ。', en: "I'm planning to make it viewable on my phone, too." },
+      { ko: '번역은 한 줄씩 해 보기로 했다.', ja: '翻訳(ほんやく)は一行(いちぎょう)ずつしてみることにした。', en: 'I decided to try translating one line at a time.' }
+    ];
+    const lines = lineData.map((ln, i) => {
+      const key = st.lang + i;
+      const done = !!st.trans[key];
+      const busy = st.busy === key;
+      return {
+        text: ln.ko,
+        aria: (i + 1) + '번째 줄 번역',
+        translate: () => {
+          if (done || busy) return;
+          this.setState({ busy: key });
+          clearTimeout(this.timer);
+          this.timer = setTimeout(() => {
+            const t = Object.assign({}, this.state.trans); t[key] = true;
+            this.setState({ trans: t, busy: '' });
+          }, 600);
+        },
+        trans: busy ? '번역 중…' : done ? ln[st.lang] : (st.mode === 'all' ? '' : langName + '로 번역'),
+        btnStyle: 'display: flex; align-items: flex-start; gap: 6px; min-height: 32px; border: none; background: transparent; padding: 2px 0 0 4px; text-align: left; width: 100%; color: ' + (done ? '#4A6391' : '#6B665F'),
+        transStyle: done ? "font-family: 'Zen Old Mincho', 'Gowun Batang', serif; font-size: 14px; line-height: 1.6; color: #3D527A" : "font-family: 'Gowun Batang', serif; font-size: 13px; line-height: 18px; color: #6B665F"
+      };
+    });
+
+    // ----- 일기 목록 -----
+    const entries = [
+      { day: '15', week: 'TUE', title: '일기 기능을 만든 날', first: '오늘은 다이어리에 일기장을 넣었다.', meta: '日本語 번역 2줄' },
+      { day: '12', week: 'SAT', title: '주말 산책', first: '오랜만에 강변을 걸었다. 바람이 차가웠다.', meta: '번역 없음' },
+      { day: '10', week: 'THU', title: '번역 테스트', first: '영어로도 일기를 남길 수 있어서 좋다.', meta: 'English 번역 3줄' }
+    ];
+
+    // ----- 하단 탭 -----
+    const tabList = [
+      { id: 'calendar', label: '달력', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
+      { id: 'today', label: '오늘', icon: 'M5 7h3M11 7h8M5 12h3M11 12h8M5 17h3M11 17h8' },
+      { id: 'diary', label: '일기', icon: 'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3' },
+      { id: 'list', label: '목록', icon: 'M6 4h12v16H6zM9 8h6M9 12h6M9 16h4' },
+      { id: 'money', label: '가계부', icon: 'M4 7h16v12H4zM4 7l2-3h12l2 3M15 13h2' }
+    ];
+    const tabs = tabList.map((t) => {
+      const on = st.screen === t.id;
+      return {
+        label: t.label, icon: t.icon, pick: go(t.id),
+        style: "min-height: 56px; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: 'Gowun Batang', serif; font-size: 12px; " + (on ? 'color: #2F2D2A; font-weight: 700' : 'color: #6B665F')
+      };
+    });
+
+    // ----- 가계부 (미리보기용 예시 데이터) -----
+    const won = (n) => '₩' + n.toLocaleString('ko-KR');
+    const tx = [
+      { d: 1, io: 'in', fixed: true, cat: '급여', name: '월급', amt: 3000000 },
+      { d: 1, io: 'out', fixed: true, auto: true, cat: '주거', name: '월세', amt: 550000 },
+      { d: 1, io: 'out', fixed: true, auto: true, cat: '저축', name: '적금', amt: 300000 },
+      { d: 3, io: 'out', fixed: true, auto: true, cat: '통신', name: '휴대폰 요금', amt: 59000 },
+      { d: 5, io: 'out', fixed: false, cat: '식비', name: '점심', amt: 9500 },
+      { d: 9, io: 'out', fixed: false, cat: '식비', name: '장보기', amt: 64000 },
+      { d: 10, io: 'out', fixed: true, cat: '구독', name: '영상 구독', amt: 13500 },
+      { d: 12, io: 'out', fixed: false, cat: '카페', name: '라떼', amt: 6800 },
+      { d: 16, io: 'out', fixed: false, cat: '카페', name: '케이크 세트', amt: 12500 },
+      { d: 15, io: 'out', fixed: false, cat: '교통', name: '교통카드 충전', amt: 50000 },
+      { d: 15, io: 'in', fixed: false, cat: '기타 수입', name: '중고 판매', amt: 200000 },
+      { d: 18, io: 'out', fixed: false, cat: '경조사', name: '친구 선물', amt: 45000 },
+      { d: 20, io: 'out', fixed: true, auto: true, cat: '보험', name: '실손 보험', amt: 120000 },
+      { d: 25, io: 'out', fixed: true, auto: true, cat: '관리비', name: '아파트 관리비', amt: 180000 }
+    ];
+    // 부대비용에서 체크(결제)한 품목은 그날 지출로 자동 추가
+    const extraSrc = [
+      { id: 'a', title: '연말 모임 준비', d: 19, items: [['장소 예약금', 100000], ['케이크', 38000], ['꽃다발', 30000], ['교통비', 20000]] },
+      { id: 'b', title: '이사 준비', d: 21, items: [['포장 박스', 25000], ['청소 업체', 180000], ['이사 트럭', 350000]] }
+    ];
+    extraSrc.forEach((ex) => ex.items.forEach((it, i) => {
+      if (st.extraDone[ex.id + i]) tx.push({ d: ex.d, io: 'out', fixed: false, extra: ex.title, cat: '부대비용', name: it[0], amt: it[1] });
+    }));
+    const sum = (arr) => arr.reduce((a, t) => a + t.amt, 0);
+    const outs = tx.filter((t) => t.io === 'out');
+    const ins = tx.filter((t) => t.io === 'in');
+    const weekDay = ['일', '월', '화', '수', '목', '금', '토'];
+    const shown = tx.filter((t) => st.flow === 'all' || t.io === st.flow).slice().sort((a, b) => b.d - a.d);
+    const moneyRows = shown.map((t, i) => ({
+      showDate: i === 0 || shown[i - 1].d !== t.d,
+      date: '12월 ' + t.d + '일 ' + weekDay[(t.d + 1) % 7] + '요일',
+      name: t.name,
+      meta: t.cat + ' · ' + (t.fixed ? '고정' : '변동') + (t.io === 'in' ? ' 수입' : ' 지출') + (t.auto ? ' · 매달 자동' : '') + (t.extra ? ' · ' + t.extra : ''),
+      amount: (t.io === 'in' ? '+' : '−') + won(t.amt),
+      style: 'display: flex; align-items: center; gap: 10px; padding: 6px 10px; margin-bottom: 4px; border-radius: 6px; border-left: 4px solid ' + (t.fixed ? '#6F5687; background: #E8E0EF' : '#C9A65A; background: #F3EACB'),
+      amtStyle: 'font-family: ' + numFont + "; font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 500; color: " + (t.io === 'in' ? '#3D527A' : '#2F2D2A')
+    }));
+    const pill2 = (on) => "min-height: 36px; padding: 0 12px; border-radius: 18px; font-family: 'Gowun Batang', serif; font-size: 13px; border: 1px solid #2F2D2A; " + (on ? 'background: #2F2D2A; color: #F7F5F0' : 'background: transparent; color: #2F2D2A');
+    const moneyTabs = [{ id: 'list', label: '내역' }, { id: 'stats', label: '주별·월별' }, { id: 'extra', label: '부대비용' }]
+      .map((m) => ({ label: m.label, on: st.moneyTab === m.id, pick: () => this.setState({ moneyTab: m.id }), style: pill2(st.moneyTab === m.id) }));
+    const flowChips = [{ id: 'all', label: '전체' }, { id: 'out', label: '지출' }, { id: 'in', label: '수입' }]
+      .map((f) => ({ label: f.label, on: st.flow === f.id, pick: () => this.setState({ flow: f.id }), style: pill2(st.flow === f.id).replace('min-height: 36px; padding: 0 12px', 'min-height: 32px; padding: 0 10px') }));
+    const weekRanges = [['1주', '11/29~12/5'], ['2주', '12/6~12'], ['3주', '12/13~19'], ['4주', '12/20~26'], ['5주', '12/27~31']];
+    const weeks = weekRanges.map((w, i) => {
+      const inWeek = (t) => Math.floor((t.d + 1) / 7) === i;
+      return { label: w[0], range: w[1], out: won(sum(outs.filter(inWeek))), inc: won(sum(ins.filter(inWeek))) };
+    });
+    const catTotals = {};
+    outs.forEach((t) => { catTotals[t.cat] = (catTotals[t.cat] || 0) + t.amt; });
+    const maxCat = Math.max.apply(null, Object.values(catTotals));
+    const cats = Object.keys(catTotals).sort((a, b) => catTotals[b] - catTotals[a]).map((c) => ({
+      name: c, amount: won(catTotals[c]),
+      bar: 'height: 100%; border-radius: 4px; background: #77726B; width: ' + Math.round(catTotals[c] / maxCat * 100) + '%'
+    }));
+    const extras = extraSrc.map((ex) => {
+      let total = 0, paid = 0, cnt = 0;
+      const items = ex.items.map((it, i) => {
+        const key = ex.id + i;
+        const on = !!st.extraDone[key];
+        total += it[1]; if (on) { paid += it[1]; cnt++; }
+        return {
+          name: it[0], cost: won(it[1]), check: on ? '✓' : '',
+          toggle: () => { const n = Object.assign({}, this.state.extraDone); n[key] = !n[key]; this.setState({ extraDone: n }); },
+          boxStyle: "width: 18px; height: 18px; flex-shrink: 0; border: 1.5px solid #2F2D2A; border-radius: 2px; display: flex; align-items: center; justify-content: center; font-family: 'Nanum Pen Script', cursive; font-size: 26px; line-height: 0; color: #B8372F",
+          nameStyle: "flex: 1; font-family: 'Nanum Pen Script', cursive; font-size: 21px" + (on ? '; text-decoration: line-through; opacity: 0.55' : '')
+        };
+      });
+      return { title: ex.title, items: items, total: won(total), paid: won(paid), progress: cnt + ' / ' + items.length + ' 완료' };
+    });
+
+    // ----- 오른쪽 설명 -----
+    const info = {
+      login: { no: '01', chip: '로그인', title: '로그인 (이메일 + 비밀번호)',
+        steps: ['처음 한 번 이메일과 비밀번호로 가입합니다.', '휴대폰·노트북·PC 어디서든 같은 계정으로 로그인합니다.', '로그인 상태는 기기마다 기억되어, 매번 입력하지 않아도 됩니다.', '[LOG IN]을 눌러 다음 화면으로 가 보세요.'],
+        tech: 'Supabase 로그인(Auth)을 씁니다. 할일·일기 표에는 "내 계정 데이터만 읽고 쓰기" 잠금(RLS)을 걸어, 앱 주소를 아는 사람이 있어도 내 일기는 보이지 않습니다.',
+        decide: '로그인 방법: 이메일+비밀번호(추천) / 이메일 로그인 링크 / Google 로그인' },
+      calendar: { no: '02', chip: '달력 · 데이터 옮기기', title: '달력과 처음 한 번 데이터 옮기기',
+        steps: ['처음 로그인하면, 이 기기 브라우저에 있던 할일·일기를 계정으로 옮길지 묻습니다.', '달력 칸의 색 점은 할일, ✎는 일기, 오른쪽 아래 작은 빨간 숫자는 그날 지출 합계입니다.', '날짜 칸을 누르면 그날 할일 화면으로 갑니다 (눌러 보세요). 로그인 후 첫 화면은 이 달력입니다.', '다른 기기에서 쓴 내용도 같은 달력에 보입니다.'],
+        tech: '지금 PC의 localStorage(calendarTodos, calendarDiary)를 읽어 Supabase로 한 번 올리고, 그 뒤로는 Supabase만 씁니다.',
+        decide: '휴대폰 달력 칸: 색 점만(지금 방식) / 할일 글자 일부까지' },
+      today: { no: '03', chip: '오늘 할일', title: '그날 할일 (지금 기능 그대로)',
+        steps: ['할일 추가·완료 체크·수정·삭제는 지금 앱과 같습니다.', '체크하면 빨간 펜 ✓와 줄 긋기 (눌러 보세요).', '바뀐 내용은 바로 저장되어 다른 기기에도 반영됩니다.', '아래 [이 날의 일기 쓰기]로 일기로 넘어갑니다.'],
+        tech: '저장 위치만 localStorage → Supabase todos 표로 바뀝니다. 화면 코드(day-list.js 등)는 거의 그대로 둡니다.',
+        decide: '할일에 더 넣을 기능(반복 일정·알림 등)이 있는지. 추천은 이번엔 그대로.' },
+      diary: { no: '04', chip: '일기 · 한 줄 번역', title: '일기 쓰기와 한 줄씩 번역',
+        steps: ['맨 위 한 줄의 칩에서 언어 [日本] [EN]과 방식 [한줄] [전체]를 고릅니다. 고른 칩은 진하게 표시됩니다.', '본문은 한 줄씩 씁니다. Enter를 누르면 다음 줄이 생기고, 입력하면 자동 저장됩니다.', '한줄: 줄마다 아래 ㄴ 화살표를 누르면 그 줄만 번역. 전체: 위에 한글 본문 전체, 버튼을 누르면 아래에 번역문 전체가 한 덩어리로 붙습니다 (둘 다 눌러 보세요).', '번역문은 줄과 함께 저장되고, 직접 고칠 수 있습니다. 언어를 바꾸면 그 언어 번역이 따로 보입니다.'],
+        tech: 'ㄴ 화살표 → Vercel의 api/translate 함수 → DeepL (그 한 줄만 보냄). DeepL 키는 Vercel 환경 변수에만 있습니다. 일기 본문은 줄 목록으로 저장하고, 각 줄에 언어별 번역을 붙여 둡니다. 요미가나 괄호는 DeepL이 만들지 않아 별도 방법이 필요합니다.',
+        decide: '번역 언어 종류(일본어·영어 외 추가?) / 요미가나 필요 여부 / 한 줄을 고치면 그 줄 번역을 지울지, 남길지 / 마지막에 고른 언어·방식을 기억할지' },
+      list: { no: '05', chip: '일기 목록', title: '일기만 모아 보기',
+        steps: ['하단 [목록] 탭에서 이번 달 일기를 최신순으로 봅니다.', '제목, 첫 줄, 번역한 줄 수가 한눈에 보입니다.', '하나를 누르면 그날 일기 화면으로 갑니다.', '달 이동과 검색은 2단계 후보입니다.'],
+        tech: 'Supabase diary 표에서 해당 달만 불러와 날짜 역순으로 그립니다.',
+        decide: '목록 화면을 넣을지 (추천: 넣기)' },
+      money: { no: '06', chip: '가계부', title: '가계부 (고정·변동, 지출·수입, 총계, 부대비용)',
+        steps: ['위에서 이번 달 수입·지출·남은 돈을 한눈에 봅니다.', '[내역]: 지출/수입, 고정/변동, 카테고리(식비·카페·교통·주거·관리비·통신·구독·보험·저축·경조사·급여·기타)를 칩으로 골라 적습니다. 월세·관리비·통신비·보험·적금은 매달 자동으로 들어갑니다. 고정비는 보라, 변동비는 노랑 형광펜 색으로 구분됩니다 (전체·지출·수입 칩을 눌러 보세요).', '[주별·월별]: 주마다 지출·수입 합계, 이번 달 지출을 카테고리별 막대와 고정비/변동비 합계로 봅니다.', '[부대비용]: 제목(예: 이사 준비)을 쓰고 품목·비용을 적은 뒤, 결제한 품목을 체크합니다. 합계와 결제 완료 금액이 자동 계산됩니다 (체크해 보세요).'],
+        tech: 'Supabase에 money(날짜·지출/수입·고정/변동·카테고리·내용·금액)와 extras(부대비용 제목), extra_items(품목·비용·체크) 표를 추가합니다. 주별·월별 합계는 저장하지 않고 화면에서 계산합니다. 할일·일기처럼 로그인한 본인만 볼 수 있게 잠급니다.',
+        decide: '매달 자동 고정비의 날짜·금액은 설정 화면에서 정하기 (정해짐: 부대비용은 체크한 품목만 그날 지출로 자동 추가, 카테고리에 카페 추가, 관리비·적금 자동, 달력에 지출 표시, 고정 보라·변동 노랑)' },
+      install: { no: '07', chip: '홈 화면에 추가', title: '휴대폰 홈 화면에 앱처럼 추가',
+        steps: ['Vercel 주소를 휴대폰 브라우저로 엽니다.', '[홈 화면에 추가]를 하면 아이콘이 생깁니다.', '아이콘으로 열면 주소창 없이 앱처럼 보입니다.', '노트북은 즐겨찾기 또는 Chrome [설치]로 같은 주소를 엽니다.'],
+        tech: '앱 이름·아이콘·색을 적은 manifest 파일 하나와 아이콘 그림을 추가합니다. 오프라인 사용은 이번 범위가 아닙니다.',
+        decide: '홈 화면 추가를 넣을지 / 아이콘 모양 (예시: 와인색 바탕에 필기체 P)' }
+    };
+    const order = ['login', 'calendar', 'today', 'diary', 'list', 'money', 'install'];
+    const cur = info[st.screen];
+    const chips = order.map((id) => {
+      const on = st.screen === id;
+      return {
+        label: info[id].no + ' ' + info[id].chip, pick: go(id),
+        style: "min-height: 44px; padding: 0 16px; border-radius: 22px; font-family: 'Gowun Batang', serif; font-size: 14px; border: 1px solid #2F2D2A; " + (on ? 'background: #2F2D2A; color: #F7F5F0' : 'background: transparent; color: #2F2D2A')
+      };
+    });
+
+    return {
+      isLogin: st.screen === 'login', isCalendar: st.screen === 'calendar', isToday: st.screen === 'today',
+      isDiary: st.screen === 'diary', isList: st.screen === 'list', isInstall: st.screen === 'install',
+      fontChips: fontChips, numFontName: numFontName,
+      isMoney: st.screen === 'money', isMoneyList: st.moneyTab === 'list', isMoneyStats: st.moneyTab === 'stats', isMoneyExtra: st.moneyTab === 'extra',
+      mIn: won(sum(ins)), mOut: won(sum(outs)), mLeft: won(sum(ins) - sum(outs)),
+      moneyTabs: moneyTabs, flowChips: flowChips, moneyRows: moneyRows, weeks: weeks, cats: cats,
+      fixedOut: won(sum(outs.filter((t) => t.fixed))), varOut: won(sum(outs.filter((t) => !t.fixed))), extras: extras,
+      showTabs: st.screen !== 'login' && st.screen !== 'install',
+      doLogin: go('calendar'), goCalendar: go('calendar'),
+      goDiary: (e) => { if (e && e.preventDefault) e.preventDefault(); this.go('diary'); },
+      showMigrate: !st.migrated, doMigrate: () => this.setState({ migrated: true }),
+      weekNames: weekNames, days: days, todos: todos,
+      todoStats: '완료 ' + doneCount + ' / 전체 ' + todoList.length,
+      dayEn: dayEn, dayKo: dayKo, isDemoDay: isDemoDay, notDemoDay: !isDemoDay,
+      langs: langs, modes: modes, lines: lines,
+      isAllMode: st.mode === 'all',
+      modeHint: st.mode === 'all' ? ('아래 [전체 번역]을 누르면 모든 줄이 ' + langName + '로 번역됩니다.') : ('줄마다 ㄴ 화살표를 누르면 그 줄만 ' + langName + '로 번역됩니다.'),
+      allLabel: st.busy === 'all' ? '번역 중…' : ('전체 ' + langName + ' 번역'),
+      isLineMode: st.mode !== 'all',
+      // 전체 모드: 위에는 한글 본문 전체, 아래에는 번역문 전체
+      koAll: lineData.map((x) => x.ko).join('\n'),
+      hasAllTrans: !!st.trans['all' + st.lang] && st.busy !== 'all',
+      transAll: lineData.map((x) => x[st.lang]).join('\n'),
+      translateAll: () => {
+        if (st.busy) return;
+        this.setState({ busy: 'all' });
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => {
+          const t = Object.assign({}, this.state.trans);
+          t['all' + this.state.lang] = true;
+          this.setState({ trans: t, busy: '' });
+        }, 800);
+      },
+      entries: entries, tabs: tabs, chips: chips,
+      infoNo: cur.no, infoTitle: cur.title, infoSteps: cur.steps, infoTech: cur.tech, infoDecide: cur.decide
+    };
+  }
+}
+</script>
+</body>
+</html>
