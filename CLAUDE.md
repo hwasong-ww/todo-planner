@@ -79,7 +79,7 @@ JS는 `import` 없이 일반 `<script>`로 불러옵니다(파일 더블클릭 �
 | 달력 칸 지출 숫자(−5.9만) | `js/calendar.js` + `js/money.js` + `css/calendar.css` | `daySpend`, `shortWon`, `.spend-mark` |
 | 번역 칩·ㄴ 화살표·번역문 모양 | `js/translate.js` + `css/day.css` | `renderTranslation()`, `.trans-chip`, `.trans-arrow`, `.trans-text` |
 | 번역 서버(DeepL, 받는 줄 수·글자 수) | `api/translate.js` | `TARGETS`, `MAX_LINES`, `MAX_CHARS` |
-| 가계부 카테고리, 매달 자동 빠른 칩 | `js/settings.js` | `MONEY_CATEGORIES`, `RECURRING_PRESETS` |
+| 가계부 카테고리(추가 폼 select 목록), 매달 자동 빠른 칩 | `js/settings.js` | `MONEY_CATEGORIES`, `RECURRING_PRESETS` |
 | 가계부 화면(내역·주별·월별·부대비용·매달 자동) | `js/money.js` + `todo.html` + `css/money.css` | `renderMoney()` 아래 각 함수, `#moneyView` |
 | 가계부 색(고정 보라·변동 노랑·수입·지출), 숫자 글꼴 | `css/base.css` | `--fixed` `--variable` `--income` `--expense` `--num` |
 | 하단 탭 | `todo.html` + `js/main.js` + `css/money.css`·`responsive.css` | `#tabBar`, 탭 연결 부분, `.tab-bar` |
@@ -161,6 +161,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 | sync.js | `scheduleSync()` / `pushChanges()` / `syncNow()` / `offerLocalUpload()` | 0.8초 뒤 올리기 예약 / 바뀐 줄만 올리기 / 올리고 받아오기 / 첫 로그인 합치기 |
 | translate.js | `renderTranslation()` / `translateLine(i)` / `translateFull()` | 칩·번역문 그리기 / 그 줄만 / 전체 |
 | money.js | `renderMoney()` / `addMoney` / `deleteMoney` / `toggleExtraItem` / `applyRecurring()` | 가계부 그리기 / 내역 추가·삭제 / 부대비용 체크 → 지출 / 이번 달 자동 고정비 |
+| money.js | `setupMoneyForm()` / `updateMoneyForm()` | 가계부 추가 폼 select(지출/수입·변동/고정·카테고리) 채우기 / 카테고리를 골라야 내용·금액 칸 열기 (UR-35) |
 | todo-actions.js | `renderAll()` | 저장 없이 화면 전체 다시 그리기 (동기화 뒤) |
 
 ## 8. 코딩 규칙
