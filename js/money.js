@@ -13,7 +13,7 @@
 // ===== 1) 상태와 도우미 =====
 let moneyTab = "list";        // 지금 보고 있는 하위 화면: list / stats / extra / recurring
 let moneyFlow = "all";        // 내역 거르기: all 전체 / out 지출 / in 수입
-const moneyForm = { io: "out", fixed: false, category: "식비" };   // 추가 폼에서 고른 칩
+const moneyForm = { io: "out", fixed: false, category: "" };   // 추가 폼에서 고른 값 (카테고리 "" = 아직 안 고름)
 
 // 금액 글자: 9500 → "₩9,500"
 function won(amount) {
@@ -122,7 +122,7 @@ function renderMoneyList(rows) {
     dateInput.value = selectedKey.startsWith(viewMonthKey()) ? selectedKey :
                       today.startsWith(viewMonthKey()) ? today : `${viewMonthKey()}-01`;
   }
-  renderMoneyFormChips();
+  updateMoneyForm();
 
   // 날짜별로 묶어서 (최근 날짜 위)
   const list = document.getElementById("moneyRows");
@@ -136,30 +136,37 @@ function renderMoneyList(rows) {
   if (!shown.length) list.appendChild(el("p", "empty-msg m-empty", "이 달 내역이 없어요."));
 }
 
-// 폼의 칩: [지출][수입]  [고정][변동]  [식비][카페]…
-function renderMoneyFormChips() {
-  const box = document.getElementById("moneyChips");
-  box.innerHTML = "";
-  const group = () => el("span", "m-chip-group");
+// 추가 폼: 지출/수입 · 변동/고정 · 카테고리를 select로 먼저 고르고, 카테고리를 고르면 내용·금액 입력 (UR-35)
+// 처음 한 번만 (main.js에서) 부름: 카테고리 목록 채우기 + 바꿀 때마다 moneyForm에 기억
+function setupMoneyForm() {
+  const ioSelect = document.getElementById("moneyIo");
+  const fixedSelect = document.getElementById("moneyFixed");
+  const categorySelect = document.getElementById("moneyCategory");
 
-  const ioGroup = group();
-  ioGroup.append(
-    moneyChip("지출", moneyForm.io === "out", () => { moneyForm.io = "out"; moneyForm.category = "식비"; renderMoneyFormChips(); }),
-    moneyChip("수입", moneyForm.io === "in", () => { moneyForm.io = "in"; moneyForm.category = "급여"; renderMoneyFormChips(); }),
-  );
-  const fixedGroup = group();
-  fixedGroup.append(
-    moneyChip("고정", moneyForm.fixed, () => { moneyForm.fixed = true; renderMoneyFormChips(); }),
-    moneyChip("변동", !moneyForm.fixed, () => { moneyForm.fixed = false; renderMoneyFormChips(); }),
-  );
-  const catGroup = group();
-  MONEY_CATEGORIES.forEach((category) => {
-    catGroup.appendChild(moneyChip(category, moneyForm.category === category, () => {
-      moneyForm.category = category;
-      renderMoneyFormChips();
-    }));
+  // 맨 앞은 "카테고리" 안내(고를 수 없음), 그다음 카테고리 12개
+  const guide = new Option("카테고리", "");
+  guide.disabled = true;
+  categorySelect.appendChild(guide);
+  MONEY_CATEGORIES.forEach((category) => categorySelect.appendChild(new Option(category, category)));
+
+  ioSelect.addEventListener("change", () => { moneyForm.io = ioSelect.value; });
+  fixedSelect.addEventListener("change", () => { moneyForm.fixed = fixedSelect.value === "fixed"; });
+  categorySelect.addEventListener("change", () => {
+    moneyForm.category = categorySelect.value;
+    updateMoneyForm();
+    document.getElementById("moneyName").focus();   // 고르자마자 내용 칸으로
   });
-  box.append(ioGroup, fixedGroup, catGroup);
+  updateMoneyForm();
+}
+
+// select 값을 moneyForm에 맞추고, 카테고리를 골랐을 때만 내용·금액 칸 열기
+function updateMoneyForm() {
+  document.getElementById("moneyIo").value = moneyForm.io;
+  document.getElementById("moneyFixed").value = moneyForm.fixed ? "fixed" : "variable";
+  document.getElementById("moneyCategory").value = moneyForm.category;
+  const ready = !!moneyForm.category;
+  document.getElementById("moneyName").disabled = !ready;
+  document.getElementById("moneyAmount").disabled = !ready;
 }
 
 // 내역 한 줄: [이름 / 카테고리·고정·지출·매달 자동] [−₩9,500] [✕]
@@ -187,6 +194,7 @@ function addMoney(event) {
   const amountInput = document.getElementById("moneyAmount");
   const date = document.getElementById("moneyDate").value;
   const amount = parseAmount(amountInput.value);
+  if (!moneyForm.category) { alert("카테고리를 먼저 골라 주세요."); return; }
   if (!parseDateKey(date)) { alert("날짜를 골라 주세요."); return; }
   if (!amount) { alert("금액을 숫자로 적어 주세요."); amountInput.focus(); return; }
 
