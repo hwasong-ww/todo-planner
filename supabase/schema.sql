@@ -2,7 +2,7 @@
 -- 캘린더 플래너 2단계 - Supabase 표 만들기 (schema.sql)
 -- 실행 환경: Supabase 대시보드 > SQL Editor 에 붙여 넣고 [Run]
 --           (또는 Claude가 Supabase 연결로 한 번 실행)
--- 하는 일: 할일·일기·가계부 표 6개를 만들고, "로그인한 본인 행만" 읽고 쓰게 잠금(RLS)
+-- 하는 일: 할일·일기·가계부 표 6개를 만들고, "로그인한 본인 행만" 읽고 쓰게 잠금(RLS) + 로그인 사용자에게 표 권한
 -- 이름 규칙: 같은 프로젝트의 다른 실습 표(todo, book 등)와 겹치지 않게 planner_ 로 시작
 -- 다시 실행해도 안전 (if not exists / drop policy if exists)
 -- =====================================================================
@@ -94,3 +94,10 @@ begin
          with check ((select auth.uid()) = user_id)', t);
   end loop;
 end $$;
+
+-- ----- 8) 표 권한: 로그인한 사용자(authenticated)만 읽기·쓰기 (어떤 행인지는 위 RLS가 거름) -----
+-- ※ 이 프로젝트는 새 표에 자동으로 권한을 주지 않아서 꼭 필요합니다. 로그인 안 한 사람(anon)에게는 주지 않음
+grant select, insert, update, delete on public.planner_todos, public.planner_diary, public.planner_money,
+  public.planner_recurring, public.planner_extras, public.planner_extra_items to authenticated;
+revoke truncate, references, trigger on public.planner_todos, public.planner_diary, public.planner_money,
+  public.planner_recurring, public.planner_extras, public.planner_extra_items from anon, authenticated;
