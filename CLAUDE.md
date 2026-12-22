@@ -3,12 +3,12 @@
 이 문서는 코드를 고치기 전에 읽는 **설계·코딩 규칙** 문서입니다. 요구사항은 [PRD.md](PRD.md)에 있습니다.
 
 ## 1. 실행 환경
-- 브라우저: 최신 Chrome / Edge (Windows PC: `C:\AIService\todo\`)
+- 브라우저: 최신 Chrome / Edge (Windows PC 작업 폴더: `C:\AIService\Diary\` = 이 저장소 클론. 예전 `C:\AIService\todo\`는 깃허브 연결 없음)
 - 실행: `todo.html` 더블클릭. 서버, Node.js, 설치 필요 없음
 - 저장 (로그인 안 함): 브라우저 localStorage (할일 `calendarTodos`, 일기 `calendarDiary`, 가계부 `calendarMoney`·`calendarRecurring`·`calendarExtras`·`calendarExtraItems`)
 - 저장 (로그인): Supabase 표 `planner_*` + 이 기기 임시 보관본 `이름@사용자번호` → 휴대폰·노트북에서 같은 데이터 (10절)
 - 외부 라이브러리: 사용 금지 (Supabase도 라이브러리 없이 `fetch`로 부름)
-- **2단계(코드 완성, 배포 전)**: Vercel 주소로 열면 로그인·동기화·번역까지 동작. 더블클릭으로 열어도 로그인·동기화는 되고 번역만 안 됨. 배포 순서는 README
+- **2단계(배포 완료)**: https://todo-planner-mocha.vercel.app — Vercel 주소로 열면 로그인·동기화·번역까지 동작. 더블클릭으로 열어도 로그인·동기화는 되고 번역만 안 됨. 배포 순서는 README
 
 ## 2. 요구사항
 PRD.md 2절(UR-xx)과 5절(F-xx)을 따릅니다. 새 요구는 **PRD 2절에 먼저 기록 → 5절 연결 → 12절 변경 이력 → 코드 수정** 순서로 반영합니다.
@@ -174,7 +174,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 - 날짜는 항상 날짜 키 문자열로 주고받기 (시간대 오류 방지)
 
 ## 9. 현재 한계와 다음 단계 (TODO)
-- 여러 기기 사용, 번역, 가계부 → 2단계 코드 완성 (10절). 실제 배포(Supabase SQL 실행, Vercel 연결, DeepL 키 입력)는 남음
+- 여러 기기 사용, 번역, 가계부 → 2단계 배포 완료 (10절). main에 push하면 Vercel이 자동으로 다시 배포
 - 두 기기에서 같은 줄을 동시에 고치면 나중에 저장한 쪽이 남음 (실시간 반영 없음, 앱을 다시 열거나 돌아올 때 받아옴)
 - 주간 보기(시간 칸) 없음 → 3단계
 - 반복 일정, 알림 없음
@@ -184,7 +184,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 - 선·잉크·오늘·형광펜 색은 추천 색 사용 중 (원하면 플래너 테마 색 고르기로 변경)
 - PC의 파일을 직접 고친 경우가 있으므로, 덮어쓰기 전에 PC 버전과 비교할 것
 
-## 10. 2단계 설계 (여러 기기 · 번역 · 가계부) — 코드 완성, 배포 전
+## 10. 2단계 설계 (여러 기기 · 번역 · 가계부) — 배포 완료
 요구사항은 PRD.md UR-17~29, F-18~28, 4.2절. 화면 시안은 [다이어리 기능별 작동 미리보기](https://claude.ai/artifact/9Pds8DLzVs9o1zE96FnBfC) (기능 칩을 눌러 보기).
 
 **구조**
@@ -229,5 +229,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 - DeepL 키, Supabase 서비스 키는 코드·저장소·대화창에 넣지 않음 (Vercel 환경 변수, Supabase 설정 화면에 사용자가 직접 입력)
 - 브라우저에 들어가는 Supabase 공개 키(publishable, `js/config.js`)는 RLS가 켜져 있어야만 안전함 — `supabase/schema.sql`이 표와 RLS를 함께 만듦
 - 번역 함수는 Supabase 로그인 토큰을 확인한 뒤에만 DeepL을 부름. 내 계정을 만든 뒤 Supabase에서 새 가입을 막거나 `ALLOWED_EMAILS`를 넣으면 다른 사람이 DeepL 사용량을 쓰지 못함
+- 허용한 사람만 쓰기: Supabase 새 가입 끄기 + Users에서 Add user (앱 전체), 또는 Vercel `ALLOWED_EMAILS` (번역만). 순서는 README "누가 쓸 수 있는지 정하기"
+- 이 Supabase 프로젝트는 새 표에 권한을 자동으로 주지 않음 → 표를 만들 때 `authenticated`에 GRANT 필수 (schema.sql 8번)
 - 미리보기 페이지는 공개 상태 → 예시 데이터만 사용
 
