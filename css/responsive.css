@@ -38,6 +38,9 @@
 
   /* 가계부·일기 목록을 볼 때는 달력을 숨기고 그 화면만 */
   body.view-money .calendar-view, body.view-list .calendar-view { display: none; }
+
+  /* 아이폰은 16px보다 작은 입력칸을 누르면 화면이 저절로 확대되므로 가계부 입력칸을 16px로 */
+  .money-form input, .money-form select, .extra-add input.num { font-size: 16px; }
 }
 
 /* ===== 폭 520px 이하 (휴대폰) ===== */
@@ -56,7 +59,7 @@
   .form-row { flex-wrap: wrap; }
   .add-btn { width: 100%; }
   .back-btn { position: static; margin-bottom: 4px; }
-  .money-view, .list-view { padding: 18px 12px 14px; border-radius: 18px; }
+  .money-view, .list-view, .diary-view { padding: 18px 12px 14px; border-radius: 18px; }
   .side-header h2 strong { font-size: 2.5rem; }
   .spend-mark { font-size: 0.55rem; right: 2px; bottom: 1px; letter-spacing: -0.04em; }
   .day-cell.has-spend { padding-bottom: 12px; }
