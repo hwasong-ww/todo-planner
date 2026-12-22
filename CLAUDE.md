@@ -7,6 +7,7 @@
 - 실행: `todo.html` 더블클릭. 서버, Node.js, 설치 필요 없음
 - 저장: 브라우저 localStorage (할일 키 `calendarTodos`, 일기 키 `calendarDiary`). 다른 브라우저와는 공유되지 않음
 - 외부 라이브러리: 사용 금지
+- **2단계(설계 확정, 구현 전)**: Vercel 배포 + Supabase 저장으로 휴대폰·노트북에서도 사용. 바뀌는 점은 10절 참고
 
 ## 2. 요구사항
 PRD.md 2절(UR-xx)과 5절(F-xx)을 따릅니다. 새 요구는 **PRD 2절에 먼저 기록 → 5절 연결 → 12절 변경 이력 → 코드 수정** 순서로 반영합니다.
@@ -136,10 +137,53 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 - 날짜는 항상 날짜 키 문자열로 주고받기 (시간대 오류 방지)
 
 ## 9. 현재 한계와 다음 단계 (TODO)
-- 주간 보기(시간 칸) 없음 → 2단계
+- 여러 기기 사용, 번역, 가계부 없음 → 2단계 (10절, 설계 확정)
+- 주간 보기(시간 칸) 없음 → 3단계
 - 반복 일정, 알림 없음
 - 일기는 Notion과 연결하지 않음, 예전 Notion 일기도 옮기지 않음 (사용자 결정, PRD UR-15·16)
-- 일기 백업(JSON 내보내기/불러오기) 없음. 저장소가 공개이므로 일기·백업 파일은 커밋 금지
+- 일기 백업(JSON 내보내기/불러오기) 없음. 저장소가 공개이므로 일기·백업 파일은 커밋 금지 (2단계에서 비공개 전환 권장)
 - 예전 todo 앱 데이터(localStorage `todo-app-items`)는 옮기지 않음 (사용자 결정)
 - 선·잉크·오늘·형광펜 색은 추천 색 사용 중 (원하면 플래너 테마 색 고르기로 변경)
 - PC의 파일을 직접 고친 경우가 있으므로, 덮어쓰기 전에 PC 버전과 비교할 것
+
+## 10. 2단계 설계 (여러 기기 · 번역 · 가계부) — 설계 확정, 구현 전
+요구사항은 PRD.md UR-17~29, F-18~28, 4.2절. 화면 시안은 [다이어리 기능별 작동 미리보기](https://claude.ai/artifact/9Pds8DLzVs9o1zE96FnBfC) (기능 칩을 눌러 보기).
+
+**구조**
+```
+휴대폰 / 노트북 / PC 브라우저
+        │  Vercel 주소 (예: todo-planner.vercel.app)
+        ▼
+   Vercel ─┬─ 화면 파일 (todo.html, css, js) ── 지금 구조 그대로
+           └─ api/translate.js ──► DeepL   (키: Vercel 환경 변수 DEEPL_API_KEY)
+        │
+        ▼
+   Supabase ─┬─ 로그인 (Auth)
+             └─ DB: todos, diary, money, recurring, extras, extra_items (모든 표 RLS: 본인 행만)
+```
+
+**바뀌는 것 (예정)**
+| 지금 | 2단계 |
+|---|---|
+| `storage.js`가 localStorage 읽기·쓰기 | `storage.js`가 Supabase 읽기·쓰기 (다른 파일은 storage 함수만 부르게 유지) |
+| 서버 없음, 더블클릭 실행 | Vercel 주소로 열기. 번역만 서버 함수(`api/translate.js`) |
+| 외부 라이브러리 금지 | Supabase 공식 라이브러리 예외 여부 **미결** (PRD 미결 9) |
+| 일기: 제목 + 본문 | 본문을 줄 목록으로 저장, 줄마다 `{ ko, ja, en }`, 전체 번역은 언어별 따로 |
+
+**추가될 파일 (예정)**: `api/translate.js`(DeepL 호출), `js/auth.js`(로그인), `js/translate.js`(번역 칩·ㄴ 화살표), `js/money.js`(가계부 내역·총계·부대비용), `css/money.css`, `manifest.webmanifest` + 아이콘(홈 화면 추가). 새 JS는 지금 규칙대로 `todo.html`에서 `main.js` 위에 추가.
+
+**디자인 결정**
+- 일기 번역: 맨 위 한 줄에 칩 `[日本] [EN] │ [한줄] [전체]`, 라벨·설명 없음, 고른 칩은 잉크색 바탕. 기분 칸 없음
+- 한줄 번역: 줄 아래 ㄴ 화살표(아이콘 `M6 4v11h12M14 11l4 4-4 4`) → 그 줄만. 전체: 위 한글 전체, 아래 번역 전체
+- 번역문 글꼴: Zen Old Mincho 14px, 색 `#3D527A` (손글씨 글꼴엔 일본어 글자가 없음)
+- 금액·지출 숫자 글꼴: **나눔고딕(Nanum Gothic)**, `font-variant-numeric: tabular-nums`. base.css에 `--num` 변수로 추가 예정. 달력 날짜 숫자는 지금 `--serif` 유지
+- 가계부 색: 고정비 `#6F5687`/`#E8E0EF`(보라), 변동비 `#C9A65A`/`#F3EACB`(노랑). base.css `:root`에 `--fixed`, `--fixed-bg`, `--variable`, `--variable-bg`로 추가 예정 (8절 색 규칙)
+- 달력 칸: 오른쪽 아래 그날 지출 합계 작은 빨간 숫자(예: −5.9만)
+- 가계부 카테고리: 식비·카페·교통·주거·관리비·통신·구독·보험·저축·경조사·급여·기타·부대비용. 매달 자동: 월세·관리비·통신비·보험·적금
+- 부대비용: 체크한 품목만 그날 지출로 `money`에 추가
+
+**비밀값·개인정보**
+- DeepL 키, Supabase 서비스 키는 코드·저장소·대화창에 넣지 않음 (Vercel 환경 변수, Supabase 설정 화면에 사용자가 직접 입력)
+- 브라우저에 들어가는 Supabase 공개 키(anon)는 RLS가 켜져 있어야만 안전함 — 표를 만들 때 RLS 먼저
+- 미리보기 페이지는 공개 상태 → 예시 데이터만 사용
+
