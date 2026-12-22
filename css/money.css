@@ -152,6 +152,23 @@
   font-size: 0.8rem;
 }
 .m-del:hover { background: rgba(0, 0, 0, 0.07); color: var(--today); }
+.m-row { cursor: pointer; }   /* 줄을 누르면 수정 상자 (UR-42) */
+/* 내역 수정 상자: 줄과 같은 형광펜 바탕 + 추가 폼과 같은 칸 */
+.m-edit {
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  border-left: 4px solid var(--c);
+  background: var(--c-bg);
+}
+.m-edit.fixed { --c: var(--fixed); --c-bg: var(--fixed-bg); }
+.m-edit.variable { --c: var(--variable); --c-bg: var(--variable-bg); }
+.money-selects .m-io, .money-selects .m-fixed { flex-grow: 2; }
+.money-selects .m-category, .money-selects .m-pay { flex-grow: 3; }
+.m-edit .m-custom, .m-edit .m-edit-name { flex: 1; min-width: 0; font-family: var(--hand); font-size: 1.35rem; }
+.m-edit input.m-edit-amount { width: 110px; text-align: right; font-family: var(--num); font-size: 1rem; }
+.m-edit input[type="date"] { flex: 1; min-width: 0; }
+.m-edit .detail-btns button { height: 32px; }
 .m-empty { font-size: 1.2rem; padding: 10px 0; }
 .m-note { margin: 0; font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
 

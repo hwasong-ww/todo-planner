@@ -41,7 +41,7 @@
   body.view-money .calendar-view, body.view-list .calendar-view { display: none; }
 
   /* 아이폰은 16px보다 작은 입력칸을 누르면 화면이 저절로 확대되므로 가계부 입력칸을 16px로 */
-  .money-form input, .money-form select, .extra-add input.num { font-size: 16px; }
+  .money-form input, .money-form select, .extra-add input.num, .m-edit input, .m-edit select { font-size: 16px; }
 }
 
 /* ===== 폭 520px 이하 (휴대폰) ===== */

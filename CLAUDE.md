@@ -164,6 +164,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 | money.js | `fillCategoryOptions()` / `customCategories(fixed)` | 고정/변동에 맞는 카테고리 + 직접 넣은 카테고리 + 기타(직접 입력)로 select 채우기 / 내역에서 기본 목록에 없는 카테고리 찾기 (UR-40·41) |
 | money.js | `setupMoneyForm()` / `updateMoneyForm()` | 가계부 추가 폼 select(지출/수입·변동/고정·카테고리·결제수단) 채우기 / 카테고리를 골라야 내용·금액 칸 열기 (UR-35) |
 | money.js | `payTotals(outs)` / `renderPayTotals(outs)` | 결제수단별 지출 합계 / 맨 위 "전체 지출" 아래 카드·현금·계좌이체 한 줄 (UR-37·38) |
+| money.js | `createMoneyEditBox(m)` / `updateMoney(id, changes)` / `categoryOptionsInto(select, fixed, current)` / `cleanCategory(text)` | 내역 줄 누르면 수정 상자 / 고친 값 저장 / 카테고리 select 채우기(추가 폼·수정 상자 같이) / 직접 입력 이름 정리 (UR-42) |
 | todo-actions.js | `renderAll()` | 저장 없이 화면 전체 다시 그리기 (동기화 뒤) |
 
 ## 8. 코딩 규칙

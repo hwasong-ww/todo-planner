@@ -14,6 +14,7 @@
 let moneyTab = "list";        // 지금 보고 있는 하위 화면: list / stats / extra / recurring
 let moneyFlow = "all";        // 내역 거르기: all 전체 / out 지출 / in 수입
 const moneyForm = { io: "out", fixed: false, category: "", pay: "카드" };   // 추가 폼에서 고른 값 (카테고리 "" = 아직 안 고름)
+let moneyEditingId = null;    // 수정 상자를 연 내역 줄 id (null = 없음, UR-42)
 
 // 금액 글자: 9500 → "₩9,500"
 function won(amount) {
@@ -188,7 +189,7 @@ function setupMoneyForm() {
 // 직접 넣은 카테고리: 내역에 쓰인 카테고리 중 기본 목록에 없는 것 (고정/변동 따로) (UR-41)
 // ※ 따로 저장하지 않고 내역에서 찾으므로 다른 기기에도 자동으로 따라감
 function customCategories(fixed) {
-  const builtIn = MONEY_CATEGORIES.concat([EXTRA_CATEGORY]);
+  const builtIn = (fixed ? FIXED_CATEGORIES : VARIABLE_CATEGORIES).concat([CUSTOM_CATEGORY, EXTRA_CATEGORY]);
   const found = money.filter((m) => !!m.fixed === fixed && m.category && !builtIn.includes(m.category))
                      .map((m) => m.category);
   return [...new Set(found)];
@@ -197,14 +198,26 @@ function customCategories(fixed) {
 // 카테고리 select 채우기: 맨 앞 "카테고리" 안내(고를 수 없음) + 고정 또는 변동 목록
 // + 직접 넣은 카테고리 + 맨 끝 "기타 (직접 입력)" (UR-40·41)
 function fillCategoryOptions() {
-  const categorySelect = document.getElementById("moneyCategory");
-  categorySelect.innerHTML = "";
+  categoryOptionsInto(document.getElementById("moneyCategory"), moneyForm.fixed, "");
+}
+
+// select 하나에 카테고리 목록 넣기 (추가 폼·수정 상자 같이 씀)
+// current: 지금 줄의 카테고리. 목록에 없으면(예: 부대비용, 예전 카테고리) 맨 앞에 넣어 그대로 고를 수 있게
+function categoryOptionsInto(select, fixed, current) {
+  select.innerHTML = "";
   const guide = new Option("카테고리", "");
   guide.disabled = true;
-  categorySelect.appendChild(guide);
-  const list = (moneyForm.fixed ? FIXED_CATEGORIES : VARIABLE_CATEGORIES).concat(customCategories(moneyForm.fixed));
-  list.forEach((category) => categorySelect.appendChild(new Option(category, category)));
-  categorySelect.appendChild(new Option("기타 (직접 입력)", CUSTOM_CATEGORY));
+  select.appendChild(guide);
+  const list = (fixed ? FIXED_CATEGORIES : VARIABLE_CATEGORIES).concat(customCategories(fixed));
+  if (current && current !== CUSTOM_CATEGORY && !list.includes(current)) list.unshift(current);
+  list.forEach((category) => select.appendChild(new Option(category, category)));
+  select.appendChild(new Option("기타 (직접 입력)", CUSTOM_CATEGORY));
+}
+
+// [기타]에 쓴 이름 정리: 앞뒤·겹친 빈칸 없애기. 비었으면 "기타"
+// 이미 있는 카테고리 이름이면 그 이름 그대로 → 새로 늘어나지 않음 (UR-42)
+function cleanCategory(text) {
+  return text.trim().replace(/\s+/g, " ") || CUSTOM_CATEGORY;
 }
 
 // select 값을 moneyForm에 맞추고, 카테고리를 골랐을 때만 내용·금액 칸 열기
@@ -221,8 +234,12 @@ function updateMoneyForm() {
 }
 
 // 내역 한 줄: [이름 / 카테고리·고정·지출·매달 자동] [−₩9,500] [✕]
+// 줄을 누르면 수정 상자로 바뀜 (할일 수정처럼, UR-42)
 function createMoneyRow(m) {
+  if (m.id === moneyEditingId) return createMoneyEditBox(m);
   const row = el("div", "m-row " + (m.fixed ? "fixed" : "variable"));
+  row.title = "눌러서 고치기";
+  row.addEventListener("click", () => { moneyEditingId = m.id; renderMoney(); });
   const textBox = el("span", "m-row-text");
   const extraTitle = m.extra_item_id ? extraTitleOf(m.extra_item_id) : "";
   const meta = `${m.category} · ${m.fixed ? "고정" : "변동"} ${m.io === "in" ? "수입" : "지출"}` +
@@ -234,9 +251,124 @@ function createMoneyRow(m) {
   const del = el("button", "m-del", "✕");
   del.type = "button";
   del.title = "지우기";
-  del.addEventListener("click", () => deleteMoney(m.id));
+  del.addEventListener("click", (event) => {
+    event.stopPropagation();   // 줄 누르기(수정)로 번지지 않게
+    deleteMoney(m.id);
+  });
   row.append(textBox, amount, del);
   return row;
+}
+
+// 수정 상자: 추가 폼과 같은 칸 (지출/수입 · 변동/고정 · 카테고리 · 결제수단 / 기타 이름 / 내용·금액 / 날짜) + 저장·취소 (UR-42)
+function createMoneyEditBox(m) {
+  const box = el("div", "m-edit edit-box " + (m.fixed ? "fixed" : "variable"));
+  const draft = { io: m.io, fixed: !!m.fixed, category: m.category, pay: m.pay || PAY_METHODS[0] };
+
+  // ① select 4개
+  const selects = el("div", "money-form-row money-selects");
+  const ioSelect = document.createElement("select");
+  ioSelect.append(new Option("지출", "out"), new Option("수입", "in"));
+  const fixedSelect = document.createElement("select");
+  fixedSelect.append(new Option("변동", "variable"), new Option("고정", "fixed"));
+  const categorySelect = document.createElement("select");
+  const paySelect = document.createElement("select");
+  PAY_METHODS.forEach((pay) => paySelect.appendChild(new Option(pay, pay)));
+  ioSelect.className = "m-io"; fixedSelect.className = "m-fixed";
+  categorySelect.className = "m-category"; paySelect.className = "m-pay";
+  selects.append(ioSelect, fixedSelect, categorySelect, paySelect);
+
+  // ② [기타]를 고르면 보이는 이름 칸
+  const customRow = el("div", "money-form-row");
+  const customInput = document.createElement("input");
+  customInput.type = "text";
+  customInput.maxLength = 12;
+  customInput.placeholder = "카테고리 직접 입력";
+  customInput.className = "m-custom";
+  customRow.appendChild(customInput);
+
+  // ③ 내용 · 금액, ④ 날짜
+  const nameRow = el("div", "money-form-row");
+  const nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.maxLength = 50;
+  nameInput.placeholder = "내용";
+  nameInput.value = m.name;
+  nameInput.className = "m-edit-name";
+  const amountInput = document.createElement("input");
+  amountInput.type = "text";
+  amountInput.inputMode = "numeric";
+  amountInput.className = "num m-edit-amount";
+  amountInput.value = m.amount.toLocaleString("ko-KR");
+  nameRow.append(nameInput, amountInput);
+  const dateInput = document.createElement("input");
+  dateInput.type = "date";
+  dateInput.value = m.date;
+
+  // 고른 값에 맞춰 칸 보이기·숨기기
+  function sync() {
+    ioSelect.value = draft.io;
+    fixedSelect.value = draft.fixed ? "fixed" : "variable";
+    categorySelect.value = draft.category;
+    paySelect.value = draft.pay;
+    paySelect.hidden = draft.io !== "out";              // 수입에는 결제수단 없음
+    customRow.hidden = draft.category !== CUSTOM_CATEGORY;
+  }
+  categoryOptionsInto(categorySelect, draft.fixed, draft.category);
+  ioSelect.addEventListener("change", () => { draft.io = ioSelect.value; sync(); });
+  fixedSelect.addEventListener("change", () => {
+    draft.fixed = fixedSelect.value === "fixed";
+    draft.category = "";                                // 목록이 바뀌므로 다시 고르기
+    categoryOptionsInto(categorySelect, draft.fixed, "");
+    sync();
+  });
+  categorySelect.addEventListener("change", () => {
+    draft.category = categorySelect.value;
+    sync();
+    if (draft.category === CUSTOM_CATEGORY) customInput.focus();
+  });
+  paySelect.addEventListener("change", () => { draft.pay = paySelect.value; });
+  sync();
+
+  // 저장 / 취소 / 지우기
+  const btns = el("div", "detail-btns");
+  const saveBtn = el("button", "save-btn", "저장");
+  saveBtn.type = "button";
+  saveBtn.addEventListener("click", () => {
+    const amount = parseAmount(amountInput.value);
+    if (!draft.category) { alert("카테고리를 골라 주세요."); return; }
+    if (!amount) { alert("금액을 숫자로 적어 주세요."); amountInput.focus(); return; }
+    if (!parseDateKey(dateInput.value)) { alert("날짜를 골라 주세요."); return; }
+    updateMoney(m.id, {
+      io: draft.io, fixed: draft.fixed,
+      category: draft.category === CUSTOM_CATEGORY ? cleanCategory(customInput.value) : draft.category,
+      pay: draft.io === "out" ? draft.pay : "",
+      name: nameInput.value.trim(), amount: amount, date: dateInput.value,
+    });
+  });
+  const cancelBtn = el("button", "", "취소");
+  cancelBtn.type = "button";
+  cancelBtn.addEventListener("click", () => { moneyEditingId = null; renderMoney(); });
+  const delBtn = el("button", "del-btn", "지우기");
+  delBtn.type = "button";
+  delBtn.addEventListener("click", () => deleteMoney(m.id));
+  btns.append(saveBtn, cancelBtn, delBtn);
+
+  const dateRow = el("div", "money-form-row");
+  dateRow.appendChild(dateInput);
+  box.append(selects, customRow, nameRow, dateRow, btns);
+  return box;
+}
+
+// [수정 저장] 내역 한 줄 고치기 → 수정 상자 닫기
+function updateMoney(id, changes) {
+  const row = money.find((m) => m.id === id);
+  if (!row) return;
+  Object.assign(row, changes);
+  moneyEditingId = null;
+  // 다른 달로 옮겼으면 그 달로 따라가기 (고친 줄이 바로 보이게)
+  const moved = parseDateKey(row.date);
+  if (moved && !row.date.startsWith(viewMonthKey())) { viewYear = moved.getFullYear(); viewMonth = moved.getMonth(); }
+  refresh();
 }
 
 // [추가] 내역 한 줄
@@ -254,7 +386,7 @@ function addMoney(event) {
     id: newId(), date: date, io: moneyForm.io, fixed: moneyForm.fixed,
     // [기타]면 직접 입력한 이름을 카테고리로 (비어 있으면 "기타")
     category: moneyForm.category === CUSTOM_CATEGORY
-      ? (document.getElementById("moneyCustom").value.trim() || CUSTOM_CATEGORY) : moneyForm.category,
+      ? cleanCategory(document.getElementById("moneyCustom").value) : moneyForm.category,
     name: nameInput.value.trim(), amount: amount,
     pay: moneyForm.io === "out" ? moneyForm.pay : "",   // 지출만 결제수단 기억
     recurring_id: null, extra_item_id: null,
@@ -264,7 +396,7 @@ function addMoney(event) {
   // 직접 넣은 카테고리는 바로 목록에 추가하고 그것을 골라 둠 (다음 입력이 편하게)
   const customInput = document.getElementById("moneyCustom");
   if (moneyForm.category === CUSTOM_CATEGORY && customInput.value.trim()) {
-    moneyForm.category = customInput.value.trim();
+    moneyForm.category = cleanCategory(customInput.value);
     customInput.value = "";
     fillCategoryOptions();
     updateMoneyForm();
@@ -282,6 +414,7 @@ function deleteMoney(id) {
     if (item) item.checked = false;
   }
   money = money.filter((m) => m.id !== id);
+  if (moneyEditingId === id) moneyEditingId = null;
   refresh();
 }
 
