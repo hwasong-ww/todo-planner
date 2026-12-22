@@ -229,5 +229,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 - DeepL 키, Supabase 서비스 키는 코드·저장소·대화창에 넣지 않음 (Vercel 환경 변수, Supabase 설정 화면에 사용자가 직접 입력)
 - 브라우저에 들어가는 Supabase 공개 키(publishable, `js/config.js`)는 RLS가 켜져 있어야만 안전함 — `supabase/schema.sql`이 표와 RLS를 함께 만듦
 - 번역 함수는 Supabase 로그인 토큰을 확인한 뒤에만 DeepL을 부름. 내 계정을 만든 뒤 Supabase에서 새 가입을 막거나 `ALLOWED_EMAILS`를 넣으면 다른 사람이 DeepL 사용량을 쓰지 못함
+- 허용한 사람만 쓰기: Supabase 새 가입 끄기 + Users에서 Add user (앱 전체), 또는 Vercel `ALLOWED_EMAILS` (번역만). 순서는 README "누가 쓸 수 있는지 정하기"
+- 이 Supabase 프로젝트는 새 표에 권한을 자동으로 주지 않음 → 표를 만들 때 `authenticated`에 GRANT 필수 (schema.sql 8번)
 - 미리보기 페이지는 공개 상태 → 예시 데이터만 사용
 

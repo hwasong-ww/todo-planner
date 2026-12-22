@@ -17,8 +17,23 @@
 3. **DeepL 키 넣기**: Vercel 프로젝트 → Settings → Environment Variables에 `DEEPL_API_KEY` = 내 DeepL 키 → 저장 후 Redeploy. (선택) `ALLOWED_EMAILS` = 번역을 쓸 내 이메일
 4. **Supabase 로그인 설정**: Authentication → URL Configuration의 Site URL을 Vercel 주소로. 혼자 쓴다면 Email의 Confirm email을 꺼도 됩니다(켜 두면 가입 메일의 링크를 눌러야 로그인 가능).
 5. Vercel 주소로 열어 [처음이면 가입하기] → 로그인. 이 기기에 쓰던 할일·일기가 있으면 계정에 합칠지 물어봅니다.
-6. 내 계정을 만든 뒤에는 Authentication 설정에서 새 가입(Allow new users to sign up)을 끄는 것을 권장합니다 (다른 사람이 가입해 번역 사용량을 쓰지 못하게).
+6. 내 계정을 만든 뒤에는 아래 "누가 쓸 수 있는지 정하기"대로 허용한 사람만 쓰게 하는 것을 권장합니다 (다른 사람이 가입해 번역 사용량을 쓰지 못하게).
 7. 휴대폰: Vercel 주소를 열고 아이폰 Safari는 공유 → [홈 화면에 추가], 안드로이드 Chrome은 ⋮ → [홈 화면에 추가]
+
+## 누가 쓸 수 있는지 정하기 (허용한 사람만)
+코드는 고치지 않고 설정만으로 합니다. 두 방법 중 하나를 고릅니다.
+
+**A. 앱 전체를 허용제로 (추천: 아는 사람 몇 명만 쓸 때)** — 허용한 사람만 로그인, 번역도 함께 막힘
+1. Supabase → Authentication → Sign In / Providers에서 **Allow new users to sign up**을 끄고 저장 (이메일 로그인 스위치는 켜 둠)
+2. 허용할 사람이 생기면 Authentication → Users → **Add user → Create new user**에서 그 사람 이메일과 임시 비밀번호를 넣고 **Auto Confirm User**를 체크해 만들기
+3. 다이어리 주소와 이메일·비밀번호를 그 사람에게 전달 (각자 데이터는 본인만 보임, RLS)
+4. 허용을 취소하려면 Users에서 그 사람을 삭제 (그 사람 데이터도 함께 지워짐)
+
+**B. 번역만 허용제로** — 가입·사용은 자유, DeepL 번역만 허용한 사람
+1. Vercel 프로젝트 → Settings → Environment Variables에서 Key `ALLOWED_EMAILS`, Value에 허용할 이메일을 쉼표로 이어 적기 (**내 이메일도 꼭 포함**)
+2. 저장 후 Deployments에서 Redeploy. 사람을 더하거나 뺄 때도 같은 방법
+
+A를 쓰면 `ALLOWED_EMAILS`는 넣지 않아도 됩니다.
 
 ※ 무료 Supabase 프로젝트는 1주일 동안 쓰지 않으면 일시 정지될 수 있습니다 (대시보드에서 다시 켜기).
 
