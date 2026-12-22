@@ -167,6 +167,7 @@ function handleRoute() {
     diaryEditing = false;             // 다른 날짜로 가면 읽기 화면부터
     renderDiary();
     renderCalendar();
+    renderDiaryList();                // 일기 카드 아래 그달 일기 목록
     // 작은 화면: 달력 아래 일기 카드로 스크롤
     if (window.innerWidth <= 900 && openedFromCalendar) {
       document.getElementById("diaryView").scrollIntoView({ behavior: "smooth" });
