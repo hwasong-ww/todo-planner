@@ -162,6 +162,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 | translate.js | `renderTranslation()` / `translateLine(i)` / `translateFull()` | 칩·번역문 그리기 / 그 줄만 / 전체 |
 | money.js | `renderMoney()` / `addMoney` / `deleteMoney` / `toggleExtraItem` / `applyRecurring()` | 가계부 그리기 / 내역 추가·삭제 / 부대비용 체크 → 지출 / 이번 달 자동 고정비 |
 | money.js | `setupMoneyForm()` / `updateMoneyForm()` | 가계부 추가 폼 select(지출/수입·변동/고정·카테고리·결제수단) 채우기 / 카테고리를 골라야 내용·금액 칸 열기 (UR-35) |
+| money.js | `payTotals(outs)` / `renderPayTotals(outs)` | 결제수단별 지출 합계 / 맨 위 "전체 지출" 아래 카드·현금·계좌이체 한 줄 (UR-37·38) |
 | todo-actions.js | `renderAll()` | 저장 없이 화면 전체 다시 그리기 (동기화 뒤) |
 
 ## 8. 코딩 규칙
