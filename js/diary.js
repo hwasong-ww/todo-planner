@@ -130,7 +130,7 @@ function renderDiaryList() {
     const item = document.createElement("button");
     item.type = "button";
     item.className = "diary-item";
-    item.addEventListener("click", () => openDay(key));
+    item.addEventListener("click", () => openDiary(key));
 
     // 왼쪽: 날짜 숫자 + 요일
     const day = document.createElement("span");
@@ -162,4 +162,11 @@ function renderDiaryList() {
     empty.textContent = "이 달에 쓴 일기가 없어요.";
     box.appendChild(empty);
   }
+}
+
+
+// 일기 화면 ‹ › : 하루 전 / 하루 뒤 일기로
+function moveDiaryDay(step) {
+  const date = parseDateKey(selectedKey) || new Date();
+  openDiary(toDateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() + step)));
 }

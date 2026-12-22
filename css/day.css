@@ -184,8 +184,8 @@ body.has-day .no-day-msg { display: none; }
 .edit-box { display: flex; flex-direction: column; gap: 6px; }
 
 /* ----- 일기 (js/diary.js): 할일 아래, 줄 노트 위에 손글씨 ----- */
+.diary-view { background: var(--cell); }   /* 일기 카드: 할일 카드와 같은 바탕 */
 .diary-box {
-  margin-top: 22px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
   display: flex;
@@ -201,6 +201,9 @@ body.has-day .no-day-msg { display: none; }
   color: var(--muted);
 }
 #diaryTitle {                   /* 일기 제목: 밑줄 하나 + 손글씨 */
+  -webkit-appearance: none;     /* 아이폰에서 둥근 상자 모양이 생기지 않게 */
+  appearance: none;
+  border-radius: 0;
   padding: 6px 2px;
   border: none;
   border-bottom: 1px solid rgba(119, 114, 107, 0.45);

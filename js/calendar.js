@@ -109,12 +109,21 @@ function goToday() {
 
 // 날짜 열기: 주소만 바꾸면 hashchange 이벤트가 handleRoute()를 부름
 function openDay(key) {
+  // 일기 화면을 보고 있으면 그 날짜의 일기로 (UR-31)
+  if (routeView === "diary") { openDiary(key); return; }
   if (location.hash === "#" + key) {
     handleRoute();          // 같은 날짜를 다시 누른 경우 직접 호출
   } else {
     openedFromCalendar = true;
     location.hash = key;
   }
+}
+
+// 그 날짜의 일기 화면 열기 (하단 [일기] 탭, 일기 목록, 일기 화면에서 달력 누를 때)
+function openDiary(key) {
+  openedFromCalendar = true;
+  if (location.hash === "#diary/" + key) handleRoute();
+  else location.hash = "diary/" + key;
 }
 
 // 달력으로 돌아가기: 작은 화면에서 "▲ 달력" 버튼을 누르면 달력이 있는 맨 위로 스크롤
@@ -127,23 +136,44 @@ function setRouteView(view) {
   routeView = view;
   document.body.classList.toggle("view-money", view === "money");
   document.body.classList.toggle("view-list", view === "list");
+  document.body.classList.toggle("view-diary", view === "diary");
   updateTabBar();
 }
 
 // 하단 탭에서 지금 화면 표시 (main.js 에서 탭 버튼 연결)
 function updateTabBar() {
   const todayKey = toDateKey(new Date());
-  const active = routeView === "money" ? "money" : routeView === "list" ? "list" :
+  const active = routeView === "money" ? "money" : routeView === "list" ? "list" : routeView === "diary" ? "diary" :
                  selectedKey === todayKey ? "today" : "calendar";
   document.querySelectorAll("#tabBar button").forEach((button) => {
     button.setAttribute("aria-current", button.dataset.tab === active ? "page" : "false");
   });
 }
 
-// 주소의 #날짜(또는 #money, #list)를 읽고 알맞은 화면 보여주기
+// 주소의 #날짜(또는 #diary/날짜, #money, #list)를 읽고 알맞은 화면 보여주기
 function handleRoute() {
   const key = location.hash.slice(1);       // 맨 앞 "#" 빼기
   const date = parseDateKey(key);
+
+  // 일기 화면: #diary/2026-12-23 (할일 화면과 따로)
+  const diaryDate = key.startsWith("diary/") ? parseDateKey(key.slice(6)) : null;
+  if (diaryDate) {
+    selectedKey = key.slice(6);
+    viewYear = diaryDate.getFullYear();
+    viewMonth = diaryDate.getMonth();
+    setRouteView("diary");
+    setTitle(document.getElementById("diaryDayTitle"), WEEK_EN[diaryDate.getDay()],
+             `${diaryDate.getMonth() + 1}월 ${diaryDate.getDate()}일 ${WEEK_NAMES[diaryDate.getDay()]}요일`);
+    diaryEditing = false;             // 다른 날짜로 가면 읽기 화면부터
+    renderDiary();
+    renderCalendar();
+    // 작은 화면: 달력 아래 일기 카드로 스크롤
+    if (window.innerWidth <= 900 && openedFromCalendar) {
+      document.getElementById("diaryView").scrollIntoView({ behavior: "smooth" });
+    }
+    openedFromCalendar = false;
+    return;
+  }
 
   // 가계부·일기 목록: 고른 날짜는 그대로 두고 화면만 바꿈
   if (key === "money" || key === "list") {
@@ -166,8 +196,6 @@ function handleRoute() {
     // 필기체 "Wednesday" + 작은 "12월 9일 수요일"
     setTitle(dayTitle, WEEK_EN[date.getDay()], `${date.getMonth() + 1}월 ${date.getDate()}일 ${WEEK_NAMES[date.getDay()]}요일`);
     renderDayList();
-    diaryEditing = false;             // 다른 날짜로 가면 일기는 읽기 화면부터
-    renderDiary();                    // 그날 일기 채우기 (js/diary.js)
     if (window.innerWidth > 900) {
       todoText.focus();               // PC: 입력칸에 바로 커서
     } else if (openedFromCalendar) {

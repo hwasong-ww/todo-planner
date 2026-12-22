@@ -77,7 +77,8 @@ body {
 .calendar-view,
 .day-view,
 .money-view,
-.list-view {
+.list-view,
+.diary-view {
   background: var(--card);
   border-radius: 22px;
   padding: 28px 30px 22px;
@@ -88,10 +89,10 @@ body {
 button { font-family: inherit; cursor: pointer; color: inherit; }
 [hidden] { display: none !important; }   /* hidden 속성이 CSS display 보다 우선하도록 */
 
-/* 오른쪽 화면은 하나만: 기본 = 날짜 상세, #money = 가계부, #list = 일기 목록 */
-.money-view, .list-view { display: none; }
-body.view-money .money-view, body.view-list .list-view { display: block; }
-body.view-money .day-view, body.view-list .day-view { display: none; }
+/* 오른쪽 화면은 하나만: 기본 = 할일, #diary/날짜 = 일기, #money = 가계부, #list = 일기 목록 */
+.money-view, .list-view, .diary-view { display: none; }
+body.view-money .money-view, body.view-list .list-view, body.view-diary .diary-view { display: block; }
+body.view-money .day-view, body.view-list .day-view, body.view-diary .day-view { display: none; }
 
 /* 금액 숫자: 나눔고딕 + 자릿수 맞춤 */
 .num { font-family: var(--num); font-variant-numeric: tabular-nums; }
