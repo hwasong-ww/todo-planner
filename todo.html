@@ -163,9 +163,11 @@
       <!-- 이번 달 수입 · 지출 · 남은 돈 -->
       <div class="money-totals">
         <div><span>수입</span><b id="moneyIn" class="num in">₩0</b></div>
-        <div><span>지출</span><b id="moneyOut" class="num out">₩0</b></div>
+        <div><span>전체 지출</span><b id="moneyOut" class="num out">₩0</b></div>
         <div><span>남은 돈</span><b id="moneyLeft" class="num">₩0</b></div>
       </div>
+      <!-- 전체 지출을 결제수단별로 나눈 합계: 카드 · 현금 · 계좌이체 (UR-38, js/money.js가 채움) -->
+      <div id="moneyPayTotals" class="money-pay-totals"></div>
       <!-- 하위 칩: [내역] [주별·월별] [부대비용] [매달 자동] -->
       <div id="moneyTabs" class="m-chips"></div>
 
@@ -188,6 +190,8 @@
             </select>
             <!-- 카테고리 목록은 js/money.js setupMoneyForm()이 채움 -->
             <select id="moneyCategory" title="카테고리"></select>
+            <!-- 지출일 때만 보임: 카드 / 현금 / 계좌이체 (UR-37, 목록은 js/money.js가 채움) -->
+            <select id="moneyPay" title="결제수단"></select>
           </div>
           <!-- ② 카테고리를 고르면 내용·금액을 쓸 수 있음 -->
           <div class="money-form-row">

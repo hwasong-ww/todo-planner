@@ -13,7 +13,7 @@
 // ===== 1) 상태와 도우미 =====
 let moneyTab = "list";        // 지금 보고 있는 하위 화면: list / stats / extra / recurring
 let moneyFlow = "all";        // 내역 거르기: all 전체 / out 지출 / in 수입
-const moneyForm = { io: "out", fixed: false, category: "" };   // 추가 폼에서 고른 값 (카테고리 "" = 아직 안 고름)
+const moneyForm = { io: "out", fixed: false, category: "", pay: "카드" };   // 추가 폼에서 고른 값 (카테고리 "" = 아직 안 고름)
 
 // 금액 글자: 9500 → "₩9,500"
 function won(amount) {
@@ -86,6 +86,7 @@ function renderMoney() {
   const totalOut = sumAmount(rows.filter((m) => m.io === "out"));
   document.getElementById("moneyIn").textContent = won(totalIn);
   document.getElementById("moneyOut").textContent = won(totalOut);
+  renderPayTotals(rows.filter((m) => m.io === "out"));
   document.getElementById("moneyLeft").textContent = (totalIn - totalOut < 0 ? "−" : "") + won(Math.abs(totalIn - totalOut));
 
   // 하위 칩 [내역] [주별·월별] [부대비용] [매달 자동]
@@ -136,6 +137,21 @@ function renderMoneyList(rows) {
   if (!shown.length) list.appendChild(el("p", "empty-msg m-empty", "이 달 내역이 없어요."));
 }
 
+// 맨 위 "전체 지출" 아래 결제수단별 합계 한 줄: 카드 · 현금 · 계좌이체 (+ 미지정이 있으면) (UR-38)
+function payTotals(outs) {
+  const names = PAY_METHODS.concat(outs.some((m) => !m.pay) ? ["미지정"] : []);
+  return names.map((pay) => [pay, sumAmount(outs.filter((m) => (m.pay || "미지정") === pay))]);
+}
+function renderPayTotals(outs) {
+  const box = document.getElementById("moneyPayTotals");
+  box.innerHTML = "";
+  payTotals(outs).forEach(([pay, sum]) => {
+    const item = el("span", "m-pay-total", pay + " ");
+    item.appendChild(el("b", "num out", won(sum)));
+    box.appendChild(item);
+  });
+}
+
 // 추가 폼: 지출/수입 · 변동/고정 · 카테고리를 select로 먼저 고르고, 카테고리를 고르면 내용·금액 입력 (UR-35)
 // 처음 한 번만 (main.js에서) 부름: 카테고리 목록 채우기 + 바꿀 때마다 moneyForm에 기억
 function setupMoneyForm() {
@@ -149,7 +165,12 @@ function setupMoneyForm() {
   categorySelect.appendChild(guide);
   MONEY_CATEGORIES.forEach((category) => categorySelect.appendChild(new Option(category, category)));
 
-  ioSelect.addEventListener("change", () => { moneyForm.io = ioSelect.value; });
+  // 결제수단: 카드 / 현금 / 계좌이체
+  const paySelect = document.getElementById("moneyPay");
+  PAY_METHODS.forEach((pay) => paySelect.appendChild(new Option(pay, pay)));
+  paySelect.addEventListener("change", () => { moneyForm.pay = paySelect.value; });
+
+  ioSelect.addEventListener("change", () => { moneyForm.io = ioSelect.value; updateMoneyForm(); });
   fixedSelect.addEventListener("change", () => { moneyForm.fixed = fixedSelect.value === "fixed"; });
   categorySelect.addEventListener("change", () => {
     moneyForm.category = categorySelect.value;
@@ -164,6 +185,8 @@ function updateMoneyForm() {
   document.getElementById("moneyIo").value = moneyForm.io;
   document.getElementById("moneyFixed").value = moneyForm.fixed ? "fixed" : "variable";
   document.getElementById("moneyCategory").value = moneyForm.category;
+  document.getElementById("moneyPay").value = moneyForm.pay;
+  document.getElementById("moneyPay").hidden = moneyForm.io !== "out";   // 수입에는 결제수단 없음
   const ready = !!moneyForm.category;
   document.getElementById("moneyName").disabled = !ready;
   document.getElementById("moneyAmount").disabled = !ready;
@@ -175,6 +198,7 @@ function createMoneyRow(m) {
   const textBox = el("span", "m-row-text");
   const extraTitle = m.extra_item_id ? extraTitleOf(m.extra_item_id) : "";
   const meta = `${m.category} · ${m.fixed ? "고정" : "변동"} ${m.io === "in" ? "수입" : "지출"}` +
+               (m.pay ? ` · ${m.pay}` : "") +
                (m.recurring_id ? " · 매달 자동" : "") + (extraTitle ? ` · ${extraTitle}` : "");
   textBox.append(el("span", "m-name", m.name || m.category), el("span", "m-meta", meta));
 
@@ -201,6 +225,7 @@ function addMoney(event) {
   money.push({
     id: newId(), date: date, io: moneyForm.io, fixed: moneyForm.fixed,
     category: moneyForm.category, name: nameInput.value.trim(), amount: amount,
+    pay: moneyForm.io === "out" ? moneyForm.pay : "",   // 지출만 결제수단 기억
     recurring_id: null, extra_item_id: null,
   });
   nameInput.value = "";
@@ -272,6 +297,19 @@ function renderMoneyStats(rows) {
     box.appendChild(item);
   });
   if (!categories.length) box.appendChild(el("p", "empty-msg m-empty", "이 달 지출이 없어요."));
+
+  // 결제수단별 지출 합계: 카드 / 현금 / 계좌이체 (+ 고르지 않은 예전·자동 내역은 "미지정") (UR-37)
+  box.appendChild(el("span", "m-section", "MONTHLY · 결제수단"));
+  const payTable = el("div", "m-table");
+  payTotals(outs).forEach(([pay, sum]) => {
+    const row = el("div", "m-trow m-pay-row");
+    row.append(el("span", "", pay), el("span", "num out", won(sum)));
+    payTable.appendChild(row);
+  });
+  const allRow = el("div", "m-trow m-pay-row m-pay-all");   // 맨 아래: 전체 지출
+  allRow.append(el("span", "", "전체 지출"), el("span", "num out", won(sumAmount(outs))));
+  payTable.appendChild(allRow);
+  box.appendChild(payTable);
 
   // 고정비 / 변동비 합계
   const foot = el("div", "m-fixed-foot");
