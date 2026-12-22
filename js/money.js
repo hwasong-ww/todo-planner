@@ -123,6 +123,8 @@ function renderMoneyList(rows) {
     dateInput.value = selectedKey.startsWith(viewMonthKey()) ? selectedKey :
                       today.startsWith(viewMonthKey()) ? today : `${viewMonthKey()}-01`;
   }
+  // 다른 기기에서 넣은 카테고리도 보이게 목록 다시 채우기 (고른 값은 유지)
+  if (document.activeElement !== document.getElementById("moneyCategory")) fillCategoryOptions();
   updateMoneyForm();
 
   // 날짜별로 묶어서 (최근 날짜 위)
@@ -183,15 +185,26 @@ function setupMoneyForm() {
   updateMoneyForm();
 }
 
-// 카테고리 select 채우기: 맨 앞 "카테고리" 안내(고를 수 없음) + 고정 또는 변동 목록 (UR-40)
+// 직접 넣은 카테고리: 내역에 쓰인 카테고리 중 기본 목록에 없는 것 (고정/변동 따로) (UR-41)
+// ※ 따로 저장하지 않고 내역에서 찾으므로 다른 기기에도 자동으로 따라감
+function customCategories(fixed) {
+  const builtIn = MONEY_CATEGORIES.concat([EXTRA_CATEGORY]);
+  const found = money.filter((m) => !!m.fixed === fixed && m.category && !builtIn.includes(m.category))
+                     .map((m) => m.category);
+  return [...new Set(found)];
+}
+
+// 카테고리 select 채우기: 맨 앞 "카테고리" 안내(고를 수 없음) + 고정 또는 변동 목록
+// + 직접 넣은 카테고리 + 맨 끝 "기타 (직접 입력)" (UR-40·41)
 function fillCategoryOptions() {
   const categorySelect = document.getElementById("moneyCategory");
   categorySelect.innerHTML = "";
   const guide = new Option("카테고리", "");
   guide.disabled = true;
   categorySelect.appendChild(guide);
-  const list = moneyForm.fixed ? FIXED_CATEGORIES : VARIABLE_CATEGORIES;
+  const list = (moneyForm.fixed ? FIXED_CATEGORIES : VARIABLE_CATEGORIES).concat(customCategories(moneyForm.fixed));
   list.forEach((category) => categorySelect.appendChild(new Option(category, category)));
+  categorySelect.appendChild(new Option("기타 (직접 입력)", CUSTOM_CATEGORY));
 }
 
 // select 값을 moneyForm에 맞추고, 카테고리를 골랐을 때만 내용·금액 칸 열기
@@ -248,6 +261,14 @@ function addMoney(event) {
   });
   nameInput.value = "";
   amountInput.value = "";
+  // 직접 넣은 카테고리는 바로 목록에 추가하고 그것을 골라 둠 (다음 입력이 편하게)
+  const customInput = document.getElementById("moneyCustom");
+  if (moneyForm.category === CUSTOM_CATEGORY && customInput.value.trim()) {
+    moneyForm.category = customInput.value.trim();
+    customInput.value = "";
+    fillCategoryOptions();
+    updateMoneyForm();
+  }
   nameInput.focus();
   refresh();
 }

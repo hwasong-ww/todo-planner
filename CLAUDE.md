@@ -161,7 +161,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 | sync.js | `scheduleSync()` / `pushChanges()` / `syncNow()` / `offerLocalUpload()` | 0.8초 뒤 올리기 예약 / 바뀐 줄만 올리기 / 올리고 받아오기 / 첫 로그인 합치기 |
 | translate.js | `renderTranslation()` / `translateLine(i)` / `translateFull()` | 칩·번역문 그리기 / 그 줄만 / 전체 |
 | money.js | `renderMoney()` / `addMoney` / `deleteMoney` / `toggleExtraItem` / `applyRecurring()` | 가계부 그리기 / 내역 추가·삭제 / 부대비용 체크 → 지출 / 이번 달 자동 고정비 |
-| money.js | `fillCategoryOptions()` | 고정/변동에 맞는 카테고리만 select에 채우기 (UR-40) |
+| money.js | `fillCategoryOptions()` / `customCategories(fixed)` | 고정/변동에 맞는 카테고리 + 직접 넣은 카테고리 + 기타(직접 입력)로 select 채우기 / 내역에서 기본 목록에 없는 카테고리 찾기 (UR-40·41) |
 | money.js | `setupMoneyForm()` / `updateMoneyForm()` | 가계부 추가 폼 select(지출/수입·변동/고정·카테고리·결제수단) 채우기 / 카테고리를 골라야 내용·금액 칸 열기 (UR-35) |
 | money.js | `payTotals(outs)` / `renderPayTotals(outs)` | 결제수단별 지출 합계 / 맨 위 "전체 지출" 아래 카드·현금·계좌이체 한 줄 (UR-37·38) |
 | todo-actions.js | `renderAll()` | 저장 없이 화면 전체 다시 그리기 (동기화 뒤) |
@@ -227,7 +227,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 - 금액·지출 숫자 글꼴: **나눔고딕(Nanum Gothic)**, `font-variant-numeric: tabular-nums`. base.css `--num`, 클래스 `.num`. 달력 날짜 숫자는 지금 `--serif` 유지
 - 가계부 색: 고정비 `#6F5687`/`#E8E0EF`(보라), 변동비 `#C9A65A`/`#F3EACB`(노랑), 수입 `#3D527A`, 지출 `#8E2B25`. base.css `:root`의 `--fixed`, `--fixed-bg`, `--variable`, `--variable-bg`, `--income`, `--expense` (8절 색 규칙)
 - 달력 칸: 오른쪽 아래 그날 지출 합계 작은 빨간 숫자(예: −5.9만)
-- 가계부 카테고리: 고정 = 관리비·통신·구독·보험·저축·월세·급여, 변동 = 배달·쇼핑·생활비·카페·교통·주거·경조사·적금·편의점·기타(직접 입력), 자동 = 부대비용 (UR-40). 매달 자동: 월세·관리비·통신비·보험·적금
+- 가계부 카테고리: 고정 = 관리비·통신·구독·보험·저축·월세·급여, 변동 = 식비·배달·쇼핑·생활비·카페·교통·주거·병원·경조사·적금·편의점, 두 목록 끝에 기타(직접 입력) → 넣은 이름은 다음부터 목록에 나옴(따로 저장 안 하고 내역에서 찾음), 자동 = 부대비용 (UR-40·41). 매달 자동: 월세·관리비·통신비·보험·적금
 - 부대비용: 체크한 품목만 그날 지출로 `money`에 추가
 - 결제수단(지출만): 카드·현금·계좌이체, `money`의 `pay` (Supabase `planner_money.pay`). 매달 자동·부대비용·예전 내역은 빈 값 → 월별 합계에서 "미지정"
 

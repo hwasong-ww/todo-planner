@@ -41,11 +41,11 @@ const EXTRA_ITEMS_KEY = "calendarExtraItems";// 부대비용 품목
 
 // 가계부 카테고리 (PRD F-24). 부대비용은 체크한 품목이 자동으로 들어갈 때만 씀
 // 가계부 추가 폼: [고정]을 고르면 고정 카테고리만, [변동]을 고르면 변동 카테고리만 보임 (UR-40)
-const FIXED_CATEGORIES = ["관리비", "통신", "구독", "보험", "저축", "월세", "급여"];
-const VARIABLE_CATEGORIES = ["배달", "쇼핑", "생활비", "카페", "교통", "주거", "경조사", "적금", "편의점", "기타"];
-const CUSTOM_CATEGORY = "기타";   // 고르면 카테고리 이름을 직접 입력
+const FIXED_CATEGORIES = ["관리비", "통신", "구독", "보험", "저축", "월세", "급여"];   // + 직접 넣은 카테고리 + 기타
+const VARIABLE_CATEGORIES = ["식비", "배달", "쇼핑", "생활비", "카페", "교통", "주거", "병원", "경조사", "적금", "편의점"];   // + 직접 넣은 카테고리 + 기타 (UR-41)
+const CUSTOM_CATEGORY = "기타";   // 목록 맨 끝. 고르면 새 카테고리 이름을 직접 입력 → 다음부터 목록에 나옴 (UR-41)
 // 전체 카테고리 (매달 자동 규칙의 카테고리 select 등)
-const MONEY_CATEGORIES = FIXED_CATEGORIES.concat(VARIABLE_CATEGORIES);
+const MONEY_CATEGORIES = FIXED_CATEGORIES.concat(VARIABLE_CATEGORIES, [CUSTOM_CATEGORY]);
 const EXTRA_CATEGORY = "부대비용";
 // 지출 결제수단 (UR-37): 추가 폼 select, 내역 줄, 월별 합계에 쓰임
 const PAY_METHODS = ["카드", "현금", "계좌이체"];
