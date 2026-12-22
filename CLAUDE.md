@@ -224,7 +224,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 - 금액·지출 숫자 글꼴: **나눔고딕(Nanum Gothic)**, `font-variant-numeric: tabular-nums`. base.css `--num`, 클래스 `.num`. 달력 날짜 숫자는 지금 `--serif` 유지
 - 가계부 색: 고정비 `#6F5687`/`#E8E0EF`(보라), 변동비 `#C9A65A`/`#F3EACB`(노랑), 수입 `#3D527A`, 지출 `#8E2B25`. base.css `:root`의 `--fixed`, `--fixed-bg`, `--variable`, `--variable-bg`, `--income`, `--expense` (8절 색 규칙)
 - 달력 칸: 오른쪽 아래 그날 지출 합계 작은 빨간 숫자(예: −5.9만)
-- 가계부 카테고리: 식비·카페·교통·주거·관리비·통신·구독·보험·저축·경조사·급여·기타·부대비용. 매달 자동: 월세·관리비·통신비·보험·적금
+- 가계부 카테고리: 식비·생활비·카페·교통·주거·관리비·통신·구독·보험·저축·경조사·급여·기타·부대비용. 매달 자동: 월세·관리비·통신비·보험·적금
 - 부대비용: 체크한 품목만 그날 지출로 `money`에 추가
 
 **비밀값·개인정보**

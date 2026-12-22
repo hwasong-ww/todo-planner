@@ -40,7 +40,7 @@ const EXTRAS_KEY = "calendarExtras";         // 부대비용 묶음
 const EXTRA_ITEMS_KEY = "calendarExtraItems";// 부대비용 품목
 
 // 가계부 카테고리 (PRD F-24). 부대비용은 체크한 품목이 자동으로 들어갈 때만 씀
-const MONEY_CATEGORIES = ["식비", "카페", "교통", "주거", "관리비", "통신", "구독", "보험", "저축", "경조사", "급여", "기타"];
+const MONEY_CATEGORIES = ["식비", "생활비", "카페", "교통", "주거", "관리비", "통신", "구독", "보험", "저축", "경조사", "급여", "기타"];
 const EXTRA_CATEGORY = "부대비용";
 // 매달 자동 고정비를 빠르게 넣는 버튼 (이름, 카테고리)
 const RECURRING_PRESETS = [["월세", "주거"], ["관리비", "관리비"], ["통신비", "통신"], ["보험", "보험"], ["적금", "저축"]];
