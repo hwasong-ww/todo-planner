@@ -47,6 +47,10 @@
 .money-totals span { font-size: 0.8rem; color: var(--muted); }
 .money-totals b { font-size: 1rem; font-weight: 700; }
 .num.in, .m-amount.in { color: var(--income); }
+/* 전체 지출 아래 결제수단별 합계 한 줄 (UR-38) */
+.money-pay-totals { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: -4px 0 12px; font-size: 0.8rem; color: var(--muted); }
+.money-pay-totals b { font-weight: 700; }
+.m-pay-all { border-top: 1px solid var(--line); font-weight: 700; }
 .num.out { color: var(--expense); }
 
 /* 둥근 칩 (고른 칩 = 잉크색 바탕) */
@@ -99,7 +103,8 @@
 .money-form input:disabled { opacity: 0.45; }
 /* select: 밑줄 + 작은 ▾ (그림 대신 선 두 개로 그림) */
 .money-selects select {
-  flex: 1;
+  flex: 1 1 auto;               /* 글자 길이만큼 나눠 가짐 → "계좌이체"도 안 잘림 */
+  width: 0;
   -webkit-appearance: none;
   appearance: none;
   padding-right: 18px;
@@ -108,7 +113,9 @@
     linear-gradient(45deg, transparent 50%, var(--muted) 50%) right 9px center / 5px 5px no-repeat,
     linear-gradient(135deg, var(--muted) 50%, transparent 50%) right 4px center / 5px 5px no-repeat;
 }
-.money-selects #moneyCategory { flex: 1.4; }
+.money-selects #moneyIo, .money-selects #moneyFixed { flex-grow: 2; }
+.money-selects #moneyCategory, .money-selects #moneyPay { flex-grow: 3; }
+.m-pay-row { grid-template-columns: 1fr auto; }   /* 결제수단 합계 줄: 이름 | 금액 */
 #moneyAmount, #recurringAmount { width: 110px; text-align: right; font-family: var(--num); }
 #moneyDate, #extraDate { flex: 1; }
 .m-chip-group { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -116,12 +123,13 @@
 .m-day input { width: 48px; text-align: center; }
 
 /* 날짜 묶음 제목 + 내역 한 줄 (고정 = 보라 형광펜, 변동 = 노랑 형광펜) */
-.m-date { font-family: var(--serif); font-size: 0.85rem; letter-spacing: 0.12em; color: var(--muted); padding: 6px 0 0; }
+.m-date { font-family: var(--serif); font-size: 0.85rem; letter-spacing: 0.12em; color: var(--muted); padding: 14px 0 4px; }   /* 날짜 묶음 사이 여백 */
 .m-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 4px 6px 10px;
+  padding: 8px 4px 8px 10px;
+  margin-bottom: 8px;           /* 내역 줄마다 간격 (UR-39) */
   border-radius: 6px;
   border-left: 4px solid var(--c);
   background: var(--c-bg);

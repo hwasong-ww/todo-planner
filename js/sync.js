@@ -51,7 +51,7 @@ const SYNC_TABLES = [
     name: "planner_money", key: "id",
     toRows: () => money.map((m) => ({
       id: m.id, date: m.date, io: m.io, fixed: !!m.fixed, category: m.category, name: m.name || "",
-      amount: m.amount, recurring_id: m.recurring_id || null, extra_item_id: m.extra_item_id || null,
+      amount: m.amount, pay: m.pay || "", recurring_id: m.recurring_id || null, extra_item_id: m.extra_item_id || null,
     })),
     fromRows: (rows) => { money = rows; },
   },

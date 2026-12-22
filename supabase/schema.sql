@@ -43,8 +43,11 @@ create table if not exists public.planner_money (
   amount        bigint not null check (amount >= 0),            -- 원 단위
   recurring_id  bigint,                                         -- 매달 자동으로 들어간 줄이면 그 규칙 번호
   extra_item_id bigint,                                         -- 부대비용 품목을 체크해서 들어간 줄이면 그 품목 번호
+  pay           text   not null default '',                     -- 결제수단: 카드 / 현금 / 계좌이체 (지출만, UR-37)
   primary key (user_id, id)
 );
+-- 이미 표를 만든 경우: 결제수단 칸만 더하기 (여러 번 실행해도 괜찮음)
+alter table public.planner_money add column if not exists pay text not null default '';
 
 -- ----- 4) 매달 자동 고정비 규칙 (월세·관리비·통신비·보험·적금 등) -----
 create table if not exists public.planner_recurring (
