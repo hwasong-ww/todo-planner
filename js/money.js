@@ -4,6 +4,7 @@
     - 위: 이번 달 수입 · 지출 · 남은 돈
     - [내역]     지출/수입, 고정/변동(보라/노랑), 카테고리를 칩으로 골라 적기. 날짜별로 묶어 보기
     - [주별·월별] 주마다 지출·수입 합계, 지출 카테고리 막대, 고정비/변동비 합계
+    - 카테고리 내역: [주별·월별]의 지출 카테고리를 누르면 그 카테고리의 이 달 지출만 (주소 #money/카테고리)
     - [부대비용] 제목 + 품목·비용 체크리스트. 체크(결제)한 품목만 그날 지출로 [내역]에 자동 추가
     - [매달 자동] 월세·관리비·통신비·보험·적금 같은 고정비 규칙. 매달 그 날짜에 고정 지출로 자동 추가
   데이터: settings.js 의 money, recurring, extras, extraItems (저장은 storage.js saveMoney → refresh())
@@ -15,6 +16,8 @@ let moneyTab = "list";        // 지금 보고 있는 하위 화면: list / stat
 let moneyFlow = "all";        // 내역 거르기: all 전체 / out 지출 / in 수입
 const moneyForm = { io: "out", fixed: false, category: "", pay: "카드" };   // 추가 폼에서 고른 값 (카테고리 "" = 아직 안 고름)
 let moneyEditingId = null;    // 수정 상자를 연 내역 줄 id (null = 없음, UR-42)
+let moneyCategoryName = "";   // 내역을 보고 있는 지출 카테고리 ("" = 안 봄, UR-46)
+let moneyScrollY = 0;         // 카테고리를 누를 때의 스크롤 위치 (돌아올 때 그 자리로)
 
 // 금액 글자: 9500 → "₩9,500"
 function won(amount) {
@@ -54,7 +57,7 @@ function sumAmount(rows) {
   return rows.reduce((total, m) => total + m.amount, 0);
 }
 
-// 그날 지출 합계 (달력 칸 오른쪽 아래 빨간 숫자, js/calendar.js)
+// 그날 지출 합계 (달력 칸 오른쪽 아래 숫자, js/calendar.js)
 function daySpend(key) {
   return sumAmount(money.filter((m) => m.date === key && m.io === "out"));
 }
@@ -101,6 +104,17 @@ function renderMoney() {
   ["list", "stats", "extra", "recurring"].forEach((id) => {
     document.getElementById("money-" + id).hidden = moneyTab !== id;
   });
+
+  // 카테고리 내역 화면이면 하위 화면 대신 그것만 (UR-46)
+  const categoryPane = document.getElementById("money-category");
+  moneyView.classList.toggle("in-category", !!moneyCategoryName);
+  categoryPane.hidden = !moneyCategoryName;
+  if (moneyCategoryName) {
+    document.getElementById("money-" + moneyTab).hidden = true;
+    renderMoneyCategory(rows);
+    return;
+  }
+
   if (moneyTab === "list") renderMoneyList(rows);
   if (moneyTab === "stats") renderMoneyStats(rows);
   if (moneyTab === "extra") renderExtras();
@@ -131,13 +145,18 @@ function renderMoneyList(rows) {
   // 날짜별로 묶어서 (최근 날짜 위)
   const list = document.getElementById("moneyRows");
   list.innerHTML = "";
-  const shown = rows.filter((m) => moneyFlow === "all" || m.io === moneyFlow)
-                    .sort((a, b) => (a.date === b.date ? b.id - a.id : a.date < b.date ? 1 : -1));
-  shown.forEach((m, i) => {
-    if (i === 0 || shown[i - 1].date !== m.date) list.appendChild(el("div", "m-date", dateLabel(m.date)));
-    list.appendChild(createMoneyRow(m));
-  });
+  const shown = rows.filter((m) => moneyFlow === "all" || m.io === moneyFlow);
+  appendRowsByDate(list, shown);
   if (!shown.length) list.appendChild(el("p", "empty-msg m-empty", "이 달 내역이 없어요."));
+}
+
+// 내역 줄을 날짜별로 묶어 넣기, 최근 날짜 위 ([내역]·카테고리 내역 같이 씀)
+function appendRowsByDate(box, rows) {
+  const sorted = [...rows].sort((a, b) => (a.date === b.date ? b.id - a.id : a.date < b.date ? 1 : -1));
+  sorted.forEach((m, i) => {
+    if (i === 0 || sorted[i - 1].date !== m.date) box.appendChild(el("div", "m-date", dateLabel(m.date)));
+    box.appendChild(createMoneyRow(m));
+  });
 }
 
 // 맨 위 "전체 지출" 아래 결제수단별 합계 한 줄: 카드 · 현금 · 계좌이체 (+ 미지정이 있으면) (UR-38)
@@ -459,7 +478,10 @@ function renderMoneyStats(rows) {
   const categories = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
   const max = categories.length ? categories[0][1] : 1;
   categories.forEach(([name, amount]) => {
-    const item = el("div", "m-cat");
+    const item = el("button", "m-cat");   // 누르면 그 카테고리의 이 달 내역 (UR-46)
+    item.type = "button";
+    item.title = `${name} 내역 보기`;
+    item.addEventListener("click", () => openMoneyCategory(name));
     const line = el("div", "m-cat-line");
     line.append(el("span", "", name), el("span", "num", won(amount)));
     const bar = el("div", "m-bar");
@@ -492,6 +514,57 @@ function renderMoneyStats(rows) {
   varLabel.appendChild(el("b", "num", won(sumAmount(outs.filter((m) => !m.fixed)))));
   foot.append(fixedLabel, varLabel);
   box.appendChild(foot);
+}
+
+// ===== 4-1) 지출 카테고리 하나의 이 달 내역 (UR-46) =====
+// [주별·월별]에서 카테고리를 누르면 주소를 #money/카테고리 로 바꿈
+// → handleRoute()(js/calendar.js)가 이 화면을 열고, 브라우저·휴대폰 뒤로가기로도 돌아올 수 있음
+function openMoneyCategory(name) {
+  moneyScrollY = window.scrollY;
+  location.hash = "money/" + encodeURIComponent(name);
+}
+
+// 주소에서 읽은 카테고리 기억하기 ("" = 보통 가계부 화면). 카테고리 화면에서 돌아온 것이면 true
+function setMoneyCategory(encodedName) {
+  let name = "";
+  try { name = decodeURIComponent(encodedName); } catch (e) { name = ""; }   // 잘못된 주소면 보통 가계부로
+  const isBack = !!moneyCategoryName && !name;
+  if (name !== moneyCategoryName) moneyEditingId = null;   // 화면이 바뀌면 열어 둔 수정 상자 닫기
+  if (name) moneyTab = "stats";                            // 돌아가면 [주별·월별]
+  moneyCategoryName = name;
+  return isBack;
+}
+
+// 화면: [‹ 주별·월별] / 이름 + 합계 / 건수·비율·결제수단별 합계 / 날짜별 내역 줄 (누르면 수정)
+function renderMoneyCategory(rows) {
+  const box = document.getElementById("money-category");
+  box.innerHTML = "";
+  const outs = rows.filter((m) => m.io === "out");
+  const mine = outs.filter((m) => m.category === moneyCategoryName);
+  const sum = sumAmount(mine);
+
+  const back = moneyChip("‹ 주별·월별", false, () => { location.hash = "money"; });
+  back.classList.add("m-cat-back");
+  box.appendChild(back);
+
+  const head = el("div", "m-cat-head");
+  head.append(el("h3", "m-cat-name", moneyCategoryName), el("span", "num out m-cat-sum", won(sum)));
+  box.appendChild(head);
+
+  if (!mine.length) {
+    box.appendChild(el("p", "empty-msg m-empty", `${viewMonth + 1}월에는 이 카테고리 지출이 없어요.`));
+    return;
+  }
+
+  // 예: "3건 · 전체 지출의 24%" / "카드 ₩30,000 · 현금 ₩5,000" (쓴 결제수단만)
+  const info = el("p", "m-cat-info", `${mine.length}건 · 전체 지출의 ${Math.round((sum / sumAmount(outs)) * 100)}%`);
+  const pays = payTotals(mine).filter(([, paySum]) => paySum > 0);
+  info.append(document.createElement("br"), pays.map(([pay, paySum]) => `${pay} ${won(paySum)}`).join(" · "));
+  box.appendChild(info);
+
+  const list = el("div");
+  appendRowsByDate(list, mine);
+  box.appendChild(list);
 }
 
 

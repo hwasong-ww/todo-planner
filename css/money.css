@@ -187,12 +187,37 @@
 .m-trow small { font-size: 0.72rem; color: var(--muted); }
 .m-thead { font-size: 0.78rem; color: var(--muted); border-bottom-color: var(--line); padding: 4px 0; }
 .m-thead .num { font-family: var(--body); }
-.m-cat { display: flex; flex-direction: column; gap: 3px; }
+/* 카테고리 한 줄 = 버튼: 누르면 그 카테고리의 이 달 내역 화면으로 (UR-46) */
+.m-cat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 7px 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--body);
+  text-align: left;
+}
+.m-cat:hover { background: rgba(0, 0, 0, 0.04); }
+.m-cat .num::after { content: " ›"; color: var(--muted); }   /* 누를 수 있다는 표시 */
 .m-cat-line { display: flex; justify-content: space-between; font-size: 0.85rem; }
 .m-bar { height: 8px; border-radius: 4px; background: rgba(119, 114, 107, 0.18); overflow: hidden; }
 .m-bar-fill { height: 100%; border-radius: 4px; background: var(--expense); opacity: 0.75; }
 .m-fixed-foot { display: flex; gap: 14px; padding-top: 6px; border-top: 1px solid rgba(119, 114, 107, 0.4); }
 .m-fixed-foot .m-legend { font-size: 0.85rem; color: var(--ink); }
+
+/* 카테고리 내역 화면 (UR-46): 맨 위 합계·하위 칩은 숨기고 이 카테고리만 보여 줌 */
+.money-view.in-category .money-totals,
+.money-view.in-category .money-pay-totals,
+.money-view.in-category #moneyTabs { display: none; }
+.m-cat-back { align-self: flex-start; }
+.m-cat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 6px 2px 0; }
+.m-cat-name { margin: 0; font-family: var(--hand); font-weight: 400; font-size: 2rem; line-height: 1.1; word-break: break-all; }
+.m-cat-sum { font-size: 1.25rem; font-weight: 700; white-space: nowrap; }
+.m-cat-info { margin: 0; padding: 0 2px 8px; border-bottom: 1px solid var(--line); font-size: 0.8rem; line-height: 1.6; color: var(--muted); }
 
 /* 부대비용 카드: 제목 + 품목 체크리스트 + 합계 */
 #extraCards { display: flex; flex-direction: column; gap: 12px; }
