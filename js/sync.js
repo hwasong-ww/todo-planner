@@ -86,13 +86,26 @@ function makeSnapshot() {
   return snapshot;
 }
 
+// 마지막으로 올린 상태는 "이 화면(탭)의 메모리"를 기준으로 씀 (UR-44)
+// ※ 예전에는 localStorage 것만 읽어서, 오래 열어 둔 탭이 다른 탭·기기가 새로 받아온 줄을
+//    "내가 지운 줄"로 잘못 알고 서버에서 지웠음. 이제는 이 탭이 직접 올리거나 받은 상태와만 비교함
+let syncedMemory = null;        // { key: 저장 이름, snapshot }
 function loadSynced() {
-  return readJson(storageKey(SYNCED_KEY), {});
+  const key = storageKey(SYNCED_KEY);
+  if (!syncedMemory || syncedMemory.key !== key) {
+    syncedMemory = { key: key, snapshot: readJson(key, {}) };   // 처음 열 때만 이 기기 보관본에서
+  }
+  return syncedMemory.snapshot;
 }
 
 function saveSynced(snapshot) {
-  localStorage.setItem(storageKey(SYNCED_KEY), JSON.stringify(snapshot));
+  const key = storageKey(SYNCED_KEY);
+  syncedMemory = { key: key, snapshot: snapshot };
+  localStorage.setItem(key, JSON.stringify(snapshot));
 }
+
+// 안전장치: 한 번에 이만큼 넘게 지우려 하면 서버에서 지우지 않고 멈춤 (UR-44)
+const MAX_DELETE_AT_ONCE = 5;
 
 // 받아온 데이터를 임시 보관본에 쓰기 (다시 올리기 예약은 하지 않음)
 function writeCaches() {
@@ -154,6 +167,14 @@ async function pushChanges() {
 
     // 없어진 줄 → 지우기
     const removed = Object.keys(before).filter((key) => !nowKeys.has(key));
+    // 사람이 한 번에 여러 줄을 지우는 일은 드묾 → 많이 사라졌으면 서버는 그대로 두고 받아와서 다시 채움
+    if (removed.length > MAX_DELETE_AT_ONCE) {
+      console.warn(`${table.name}: ${removed.length}줄이 한꺼번에 사라져서 서버에서 지우지 않았어요.`);
+      removed.forEach((key) => { delete before[key]; });   // 다음 받아오기 때 서버 것으로 다시 채워짐
+      synced[table.name] = before;
+      saveSynced(synced);
+      continue;
+    }
     for (let i = 0; i < removed.length; i += 100) {
       const chunk = removed.slice(i, i + 100);
       await restRequest(`${table.name}?${table.key}=in.(${chunk.map(encodeURIComponent).join(",")})`, { method: "DELETE" });
@@ -256,6 +277,19 @@ function setSyncStatus(text) {
   const el = document.getElementById("syncStatus");
   if (el) el.textContent = text;
 }
+
+// 같은 기기의 다른 탭이 데이터를 바꾸면 이 탭도 그 내용으로 다시 읽기 (오래된 내용으로 덮어쓰지 않게, UR-44)
+let otherTabTimer = null;
+window.addEventListener("storage", (event) => {
+  if (!currentUserId() || !event.key || !event.key.endsWith("@" + currentUserId())) return;
+  clearTimeout(otherTabTimer);
+  otherTabTimer = setTimeout(() => {
+    if (syncing || document.visibilityState === "visible") return;   // 지금 쓰고 있는 탭은 건드리지 않음
+    loadAll();
+    syncedMemory = null;    // 다음 비교는 다른 탭이 저장한 최신 상태로
+    renderAll();
+  }, 300);
+});
 
 // 휴대폰에서 다른 앱을 보다가 돌아왔을 때 / 인터넷이 다시 연결됐을 때
 document.addEventListener("visibilitychange", () => {

@@ -159,6 +159,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 | storage.js | `loadAll()` / `loadMoney()` / `saveMoney()` / `storageKey()` | 전체 불러오기 / 가계부 / 저장 이름(로그인 시 `@사용자번호`) |
 | auth.js | `signIn` / `signUp` / `signOut` / `getAccessToken` / `restRequest` | 로그인·가입·로그아웃 / 토큰(만료 전 새로 받기) / 표 읽기·쓰기 |
 | sync.js | `scheduleSync()` / `pushChanges()` / `syncNow()` / `offerLocalUpload()` | 0.8초 뒤 올리기 예약 / 바뀐 줄만 올리기 / 올리고 받아오기 / 첫 로그인 합치기 |
+| sync.js | `loadSynced()` / `saveSynced()` / `MAX_DELETE_AT_ONCE` | 마지막으로 올린 상태를 탭 메모리 기준으로 / 한 번에 5줄 넘게 사라지면 서버에서 지우지 않음 (UR-44) |
 | translate.js | `renderTranslation()` / `translateLine(i)` / `translateFull()` | 칩·번역문 그리기 / 그 줄만 / 전체 |
 | money.js | `renderMoney()` / `addMoney` / `deleteMoney` / `toggleExtraItem` / `applyRecurring()` | 가계부 그리기 / 내역 추가·삭제 / 부대비용 체크 → 지출 / 이번 달 자동 고정비 |
 | money.js | `fillCategoryOptions()` / `customCategories(fixed)` | 고정/변동에 맞는 카테고리 + 직접 넣은 카테고리 + 기타(직접 입력)로 select 채우기 / 내역에서 기본 목록에 없는 카테고리 찾기 (UR-40·41) |
@@ -182,6 +183,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 
 ## 9. 현재 한계와 다음 단계 (TODO)
 - 여러 기기 사용, 번역, 가계부 → 2단계 배포 완료 (10절). main에 push하면 Vercel이 자동으로 다시 배포
+- 동기화 안전장치(UR-44): 오래 열어 둔 탭이 새 줄을 지우지 않게 "올린 상태"는 탭마다 메모리로 비교, 한 번에 5줄 넘게 지우려 하면 멈춤. 여러 줄 한꺼번에 지우는 기능을 만들면 `MAX_DELETE_AT_ONCE`를 다시 볼 것
 - 두 기기에서 같은 줄을 동시에 고치면 나중에 저장한 쪽이 남음 (실시간 반영 없음, 앱을 다시 열거나 돌아올 때 받아옴)
 - 주간 보기(시간 칸) 없음 → 3단계
 - 반복 일정, 알림 없음
