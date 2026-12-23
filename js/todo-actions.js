@@ -77,6 +77,7 @@ function updateTodo(id, changes) {
 function deleteTodo(id) {
   if (!confirm("이 할일을 삭제할까요?")) return;
   data[selectedKey] = getTodos(selectedKey).filter((t) => t.id !== id);
+  markDeleted("planner_todos", id);   // [삭제]로 지운 줄만 서버에서도 지움 (sync.js, UR-44)
   openId = null;
   refresh();
 }
