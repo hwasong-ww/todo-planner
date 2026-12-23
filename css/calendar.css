@@ -149,7 +149,7 @@
   color: var(--muted);
 }
 
-/* 그날 지출 합계 (js/money.js daySpend): 칸 오른쪽 아래 작은 숫자 (색 = --expense) */
+/* 그날 지출 합계 (js/money.js daySpend): 칸 오른쪽 아래 작은 빨간 숫자 */
 .spend-mark {
   position: absolute;
   right: 5px;

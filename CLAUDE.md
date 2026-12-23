@@ -81,7 +81,7 @@ JS는 `import` 없이 일반 `<script>`로 불러옵니다(파일 더블클릭 �
 | 번역 서버(DeepL, 받는 줄 수·글자 수) | `api/translate.js` | `TARGETS`, `MAX_LINES`, `MAX_CHARS` |
 | 가계부 카테고리(고정·변동 목록, 기타 직접 입력), 결제수단, 매달 자동 빠른 칩 | `js/settings.js` | `FIXED_CATEGORIES`, `VARIABLE_CATEGORIES`, `CUSTOM_CATEGORY`, `PAY_METHODS`, `RECURRING_PRESETS` |
 | 가계부 화면(내역·주별·월별·부대비용·매달 자동) | `js/money.js` + `todo.html` + `css/money.css` | `renderMoney()` 아래 각 함수, `#moneyView` |
-| 가계부 색(고정 보라·변동 노랑·수입·지출), 숫자 글꼴 | `css/base.css` | `--fixed` `--variable` `--income` `--expense` `--num` |
+| 가계부 색(고정 보라·변동 노랑·수입·지출), 숫자 글꼴 | `css/base.css` | `--fixed` `--variable` `--income-line` `--income` `--expense` `--num` |
 | 지출 카테고리 하나의 그달 내역 화면 | `js/money.js` + `css/money.css` | `renderMoneyCategory()`, `.m-cat-head`, `#money-category` |
 | 하단 탭 | `todo.html` + `js/main.js` + `css/money.css`·`responsive.css` | `#tabBar`, 탭 연결 부분, `.tab-bar` |
 | Supabase 주소·공개 키 (비우면 이 기기 저장만) | `js/config.js` | `SUPABASE_URL`, `SUPABASE_KEY` |
@@ -167,6 +167,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 | money.js | `setupMoneyForm()` / `updateMoneyForm()` | 가계부 추가 폼 select(지출/수입·변동/고정·카테고리·결제수단) 채우기 / 카테고리를 골라야 내용·금액 칸 열기 (UR-35) |
 | money.js | `payTotals(outs)` / `renderPayTotals(outs)` | 결제수단별 지출 합계 / 맨 위 "전체 지출" 아래 카드·현금·계좌이체 한 줄 (UR-37·38) |
 | money.js | `createMoneyEditBox(m)` / `updateMoney(id, changes)` / `categoryOptionsInto(select, fixed, current)` / `cleanCategory(text)` | 내역 줄 누르면 수정 상자 / 고친 값 저장 / 카테고리 select 채우기(추가 폼·수정 상자 같이) / 직접 입력 이름 정리 (UR-42) |
+| money.js | `rowColor(m)` | 내역 줄 형광펜 클래스: 수입 연두 / 고정 보라 / 변동 노랑 (UR-45) |
 | money.js | `openMoneyCategory(name)` / `setMoneyCategory(주소 글자)` / `renderMoneyCategory(rows)` / `appendRowsByDate(box, rows)` | 카테고리 누르면 주소 `#money/카테고리`로 / 주소에서 카테고리 기억 / 그달 그 카테고리 내역 그리기 / 날짜별로 묶어 줄 넣기 (UR-46) |
 | money.js | `updateExtraItem(itemId, changes)` | 부대비용 품목 이름·금액 바로 고치기 (결제한 품목이면 내역 지출도 같이, UR-43) |
 | todo-actions.js | `renderAll()` | 저장 없이 화면 전체 다시 그리기 (동기화 뒤) |
@@ -231,8 +232,8 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 - 한줄 번역: 줄 아래 ㄴ 화살표(아이콘 `M6 4v11h12M14 11l4 4-4 4`) → 그 줄만. 전체: 위 한글 전체, 아래 번역 전체
 - 번역문 글꼴: Zen Old Mincho 14px, 색 `#3D527A` (손글씨 글꼴엔 일본어 글자가 없음)
 - 금액·지출 숫자 글꼴: **나눔고딕(Nanum Gothic)**, `font-variant-numeric: tabular-nums`. base.css `--num`, 클래스 `.num`. 달력 날짜 숫자는 지금 `--serif` 유지
-- 가계부 색: 고정비 `#6F5687`/`#E8E0EF`(보라), 변동비 `#C9A65A`/`#F3EACB`(노랑), 수입 `#AB2A2C`(빨강), 지출 `#3D527A`(남색) (UR-45). base.css `:root`의 `--fixed`, `--fixed-bg`, `--variable`, `--variable-bg`, `--income`, `--expense` (8절 색 규칙)
-- 달력 칸: 오른쪽 아래 그날 지출 합계 작은 남색 숫자(예: −5.9만)
+- 가계부 색: 고정비 `#6F5687`/`#E8E0EF`(보라), 변동비 `#C9A65A`/`#F3EACB`(노랑), 수입 줄 `#8FAA5B`/`#DDE8C3`(연두, UR-45), 금액 글자는 수입 `#3D527A`, 지출 `#8E2B25`. base.css `:root`의 `--income-line`, `--income-bg`, `--fixed`, `--fixed-bg`, `--variable`, `--variable-bg`, `--income`, `--expense` (8절 색 규칙)
+- 달력 칸: 오른쪽 아래 그날 지출 합계 작은 빨간 숫자(예: −5.9만)
 - 가계부 카테고리: 고정 = 관리비·통신·구독·보험·저축·월세·급여, 변동 = 식비·배달·쇼핑·생활비·카페·교통·주거·병원·경조사·적금·편의점, 두 목록 끝에 기타(직접 입력) → 넣은 이름은 다음부터 목록에 나옴(따로 저장 안 하고 내역에서 찾음), 자동 = 부대비용 (UR-40·41). 매달 자동: 월세·관리비·통신비·보험·적금
 - 부대비용: 체크한 품목만 그날 지출로 `money`에 추가
 - 결제수단(지출만): 카드·현금·계좌이체, `money`의 `pay` (Supabase `planner_money.pay`). 매달 자동·부대비용·예전 내역은 빈 값 → 월별 합계에서 "미지정"

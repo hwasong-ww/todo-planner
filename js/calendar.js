@@ -54,7 +54,7 @@ function renderCalendar() {
       cell.appendChild(mark);
     }
 
-    // 그날 지출 합계: 오른쪽 아래 작은 숫자 (예: −5.9만, js/money.js)
+    // 그날 지출 합계: 오른쪽 아래 작은 빨간 숫자 (예: −5.9만, js/money.js)
     const spend = daySpend(key);
     if (spend > 0) {
       const spendMark = document.createElement("span");

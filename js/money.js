@@ -57,7 +57,7 @@ function sumAmount(rows) {
   return rows.reduce((total, m) => total + m.amount, 0);
 }
 
-// 그날 지출 합계 (달력 칸 오른쪽 아래 숫자, js/calendar.js)
+// 그날 지출 합계 (달력 칸 오른쪽 아래 빨간 숫자, js/calendar.js)
 function daySpend(key) {
   return sumAmount(money.filter((m) => m.date === key && m.io === "out"));
 }
@@ -252,11 +252,17 @@ function updateMoneyForm() {
   document.getElementById("moneyAmount").disabled = !ready;
 }
 
+// 줄의 형광펜 색 클래스: 수입 = 연두, 지출은 고정 = 보라 / 변동 = 노랑 (UR-45)
+function rowColor(m) {
+  if (m.io === "in") return "income";
+  return m.fixed ? "fixed" : "variable";
+}
+
 // 내역 한 줄: [이름 / 카테고리·고정·지출·매달 자동] [−₩9,500] [✕]
 // 줄을 누르면 수정 상자로 바뀜 (할일 수정처럼, UR-42)
 function createMoneyRow(m) {
   if (m.id === moneyEditingId) return createMoneyEditBox(m);
-  const row = el("div", "m-row " + (m.fixed ? "fixed" : "variable"));
+  const row = el("div", "m-row " + rowColor(m));
   row.title = "눌러서 고치기";
   row.addEventListener("click", () => { moneyEditingId = m.id; renderMoney(); });
   const textBox = el("span", "m-row-text");
@@ -280,7 +286,7 @@ function createMoneyRow(m) {
 
 // 수정 상자: 추가 폼과 같은 칸 (지출/수입 · 변동/고정 · 카테고리 · 결제수단 / 기타 이름 / 내용·금액 / 날짜) + 저장·취소 (UR-42)
 function createMoneyEditBox(m) {
-  const box = el("div", "m-edit edit-box " + (m.fixed ? "fixed" : "variable"));
+  const box = el("div", "m-edit edit-box " + rowColor(m));
   const draft = { io: m.io, fixed: !!m.fixed, category: m.category, pay: m.pay || PAY_METHODS[0] };
 
   // ① select 4개

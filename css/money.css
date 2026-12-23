@@ -74,6 +74,7 @@
 .m-legend::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
 .m-legend.fixed { --c: var(--fixed); }
 .m-legend.variable { --c: var(--variable); }
+.m-legend.income { --c: var(--income-line); }
 
 /* 추가 폼: 점선 상자 안에 밑줄 입력칸 */
 .money-form {
@@ -123,7 +124,7 @@
 .m-day { display: flex; align-items: center; gap: 4px; font-size: 0.9rem; white-space: nowrap; }
 .m-day input { width: 48px; text-align: center; }
 
-/* 날짜 묶음 제목 + 내역 한 줄 (고정 = 보라 형광펜, 변동 = 노랑 형광펜) */
+/* 날짜 묶음 제목 + 내역 한 줄 (지출 고정 = 보라 형광펜, 지출 변동 = 노랑, 수입 = 연두) */
 .m-date { font-family: var(--serif); font-size: 0.85rem; letter-spacing: 0.12em; color: var(--muted); padding: 14px 0 4px; }   /* 날짜 묶음 사이 여백 */
 .m-row {
   display: flex;
@@ -137,6 +138,7 @@
 }
 .m-row.fixed { --c: var(--fixed); --c-bg: var(--fixed-bg); }
 .m-row.variable { --c: var(--variable); --c-bg: var(--variable-bg); }
+.m-row.income { --c: var(--income-line); --c-bg: var(--income-bg); }   /* 수입은 고정·변동 상관없이 연두 (UR-45) */
 .m-row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .m-name { font-family: var(--hand); font-size: 1.35rem; line-height: 1.1; word-break: break-all; }
 .m-meta { font-size: 0.72rem; color: var(--muted); }
@@ -163,6 +165,7 @@
 }
 .m-edit.fixed { --c: var(--fixed); --c-bg: var(--fixed-bg); }
 .m-edit.variable { --c: var(--variable); --c-bg: var(--variable-bg); }
+.m-edit.income { --c: var(--income-line); --c-bg: var(--income-bg); }
 .money-selects .m-io, .money-selects .m-fixed { flex-grow: 2; }
 .money-selects .m-category, .money-selects .m-pay { flex-grow: 3; }
 .m-edit .m-custom, .m-edit .m-edit-name { flex: 1; min-width: 0; font-family: var(--hand); font-size: 1.35rem; }
