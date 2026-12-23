@@ -150,7 +150,7 @@ function updateTabBar() {
   });
 }
 
-// 주소의 #날짜(또는 #diary/날짜, #money, #list)를 읽고 알맞은 화면 보여주기
+// 주소의 #날짜(또는 #diary/날짜, #money, #money/카테고리, #list)를 읽고 알맞은 화면 보여주기
 function handleRoute() {
   const key = location.hash.slice(1);       // 맨 앞 "#" 빼기
   const date = parseDateKey(key);
@@ -175,10 +175,20 @@ function handleRoute() {
   }
 
   // 가계부·일기 목록: 고른 날짜는 그대로 두고 화면만 바꿈
-  if (key === "money" || key === "list") {
-    setRouteView(key);
+  // #money/식비 처럼 뒤에 카테고리가 붙으면 그 카테고리의 이 달 내역 화면 (UR-46)
+  if (key === "money" || key.startsWith("money/") || key === "list") {
+    const view = key === "list" ? "list" : "money";
+    setRouteView(view);
     renderCalendar();
-    if (key === "money") renderMoney(); else renderDiaryList();
+    if (view === "money") {
+      const backFromCategory = setMoneyCategory(key.slice(6));   // "money/" 다음 글자 (없으면 "")
+      renderMoney();
+      // 카테고리 화면에서 돌아오면 아까 누른 자리로, 카테고리를 열 때는 맨 위로
+      if (backFromCategory) { window.scrollTo({ top: moneyScrollY }); return; }
+      if (moneyCategoryName) { window.scrollTo({ top: 0 }); return; }
+    } else {
+      renderDiaryList();
+    }
     if (window.innerWidth <= 900) window.scrollTo({ top: 0 });
     return;
   }
