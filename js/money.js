@@ -414,6 +414,7 @@ function deleteMoney(id) {
     if (item) item.checked = false;
   }
   money = money.filter((m) => m.id !== id);
+  markDeleted("planner_money", id);   // [삭제]로 지운 줄만 서버에서도 지움 (UR-44)
   if (moneyEditingId === id) moneyEditingId = null;
   refresh();
 }
@@ -627,6 +628,7 @@ function toggleExtraItem(itemId) {
   const extra = item && extras.find((x) => x.id === item.extra_id);
   if (!extra) return;
   item.checked = !item.checked;
+  markDeleted("planner_money", money.filter((m) => m.extra_item_id === item.id).map((m) => m.id));
   money = money.filter((m) => m.extra_item_id !== item.id);
   if (item.checked) {
     money.push({
@@ -640,6 +642,8 @@ function toggleExtraItem(itemId) {
 function deleteExtraItem(itemId) {
   const item = extraItems.find((it) => it.id === itemId);
   if (!item || !confirm(`"${item.name}" 품목을 지울까요?${item.checked ? " (내역의 지출도 지워져요)" : ""}`)) return;
+  markDeleted("planner_extra_items", itemId);
+  markDeleted("planner_money", money.filter((m) => m.extra_item_id === itemId).map((m) => m.id));
   extraItems = extraItems.filter((it) => it.id !== itemId);
   money = money.filter((m) => m.extra_item_id !== itemId);
   refresh();
@@ -649,6 +653,9 @@ function deleteExtra(extraId) {
   const extra = extras.find((x) => x.id === extraId);
   if (!extra || !confirm(`"${extra.title}" 부대비용을 지울까요? (품목과 결제한 지출도 함께 지워져요)`)) return;
   const itemIds = extraItems.filter((it) => it.extra_id === extraId).map((it) => it.id);
+  markDeleted("planner_extras", extraId);
+  markDeleted("planner_extra_items", itemIds);
+  markDeleted("planner_money", money.filter((m) => itemIds.includes(m.extra_item_id)).map((m) => m.id));
   extraItems = extraItems.filter((it) => it.extra_id !== extraId);
   money = money.filter((m) => !itemIds.includes(m.extra_item_id));
   extras = extras.filter((x) => x.id !== extraId);
@@ -710,6 +717,7 @@ function deleteRecurring(id) {
   const rule = recurring.find((r) => r.id === id);
   if (!rule || !confirm(`"${rule.name}" 매달 자동을 멈출까요? (이미 들어간 내역은 남아요)`)) return;
   recurring = recurring.filter((r) => r.id !== id);
+  markDeleted("planner_recurring", id);
   refresh();
 }
 

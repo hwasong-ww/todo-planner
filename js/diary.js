@@ -97,6 +97,7 @@ function saveDiaryEntry() {
     };
   } else {
     delete diary[selectedKey];                // 둘 다 비면 그날 일기 없음
+    markDeleted("planner_diary", selectedKey); // 글을 다 지운 것 = 일기 지우기 (UR-44)
   }
   saveDiary();
 
@@ -111,6 +112,7 @@ function deleteDiary() {
   if (!getDiary(selectedKey)) return;
   if (!confirm("이 날의 일기를 지울까요? (번역도 함께 지워져요)")) return;
   delete diary[selectedKey];
+  markDeleted("planner_diary", selectedKey);
   diaryEditing = false;
   refresh();   // 저장 + 달력·상세·일기 다시 그리기
 }

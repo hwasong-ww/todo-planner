@@ -104,8 +104,27 @@ function saveSynced(snapshot) {
   localStorage.setItem(key, JSON.stringify(snapshot));
 }
 
-// 안전장치: 한 번에 이만큼 넘게 지우려 하면 서버에서 지우지 않고 멈춤 (UR-44)
-const MAX_DELETE_AT_ONCE = 5;
+// ===== 안전장치: [삭제]를 누른 줄만 서버에서 지움 (UR-44) =====
+// 지우는 함수(deleteTodo, deleteMoney 등)가 markDeleted()로 "지운 줄"을 적어 둠.
+// 적어 두지 않았는데 화면 데이터에서 사라진 줄은 무슨 이유든 서버에서 지우지 않고, 서버에서 다시 받아와 채움
+const DELETED_KEY = "plannerDeleted";     // { 표 이름: [지운 줄 기준값, ...] } (+ "@사용자번호")
+let needRefill = false;                   // 이유 없이 사라진 줄이 있어서 다시 받아와야 하는지
+
+function loadDeleted() {
+  return readJson(storageKey(DELETED_KEY), {});
+}
+function saveDeleted(marks) {
+  localStorage.setItem(storageKey(DELETED_KEY), JSON.stringify(marks));
+}
+// 사용자가 지운 줄 적어 두기 (로그인 안 했으면 할 일 없음)
+function markDeleted(tableName, keys) {
+  if (!currentUserId()) return;
+  const marks = loadDeleted();
+  const list = new Set(marks[tableName] || []);
+  [].concat(keys).forEach((key) => list.add(String(key)));
+  marks[tableName] = [...list];
+  saveDeleted(marks);
+}
 
 // 받아온 데이터를 임시 보관본에 쓰기 (다시 올리기 예약은 하지 않음)
 function writeCaches() {
@@ -141,6 +160,7 @@ async function pushNow() {
     syncTimer = setTimeout(pushNow, 30000);   // 30초 뒤 다시 시도
   }
   syncing = false;
+  if (needRefill && !syncAgain) syncAgain = {};   // 사라진 줄이 있었으면 바로 받아와서 되돌리기
   if (syncAgain) { const options = syncAgain; syncAgain = null; syncNow(options); }
 }
 
@@ -165,20 +185,27 @@ async function pushChanges() {
       chunk.forEach((row) => { before[row[table.key]] = JSON.stringify(row); });
     }
 
-    // 없어진 줄 → 지우기
-    const removed = Object.keys(before).filter((key) => !nowKeys.has(key));
-    // 사람이 한 번에 여러 줄을 지우는 일은 드묾 → 많이 사라졌으면 서버는 그대로 두고 받아와서 다시 채움
-    if (removed.length > MAX_DELETE_AT_ONCE) {
-      console.warn(`${table.name}: ${removed.length}줄이 한꺼번에 사라져서 서버에서 지우지 않았어요.`);
-      removed.forEach((key) => { delete before[key]; });   // 다음 받아오기 때 서버 것으로 다시 채워짐
-      synced[table.name] = before;
-      saveSynced(synced);
-      continue;
+    // 없어진 줄 → [삭제]를 누른 줄만 지우기
+    const marks = loadDeleted();
+    const marked = new Set(marks[table.name] || []);
+    const gone = Object.keys(before).filter((key) => !nowKeys.has(key));
+    const removed = gone.filter((key) => marked.has(key));
+    const vanished = gone.filter((key) => !marked.has(key));
+    if (vanished.length) {
+      // 누르지 않았는데 사라짐 → 서버는 그대로 두고, 다시 받아와서 화면에 되돌림
+      console.warn(`${table.name}: ${vanished.length}줄이 [삭제] 없이 사라져서 서버에서 지우지 않았어요.`);
+      vanished.forEach((key) => { delete before[key]; });
+      needRefill = true;
     }
     for (let i = 0; i < removed.length; i += 100) {
       const chunk = removed.slice(i, i + 100);
       await restRequest(`${table.name}?${table.key}=in.(${chunk.map(encodeURIComponent).join(",")})`, { method: "DELETE" });
       chunk.forEach((key) => { delete before[key]; });
+    }
+    // 서버에서 지운 줄, 이미 서버에 없던 줄은 적어 둔 목록에서 빼기
+    if (marks[table.name]) {
+      marks[table.name] = marks[table.name].filter((key) => nowKeys.has(key) ? false : before[key] !== undefined);
+      saveDeleted(marks);
     }
 
     synced[table.name] = before;
@@ -209,6 +236,7 @@ async function syncNow(options = {}) {
   setSyncStatus("동기화 중…");
   try {
     await pushChanges();
+    needRefill = false;
     const editsBefore = editCount;
     const pulled = {};
     for (const table of SYNC_TABLES) pulled[table.name] = await fetchAllRows(table.name);

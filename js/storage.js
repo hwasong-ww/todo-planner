@@ -89,7 +89,7 @@ function isEmptyDiary(entry) {
 // 빈 일기는 지우고 저장
 function saveDiary() {
   for (const key in diary) {
-    if (isEmptyDiary(diary[key])) delete diary[key];
+    if (isEmptyDiary(diary[key])) { delete diary[key]; markDeleted("planner_diary", key); }
   }
   writeJson(DIARY_KEY, diary);
 }
