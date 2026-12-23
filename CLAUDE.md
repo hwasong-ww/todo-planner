@@ -132,6 +132,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 **색 고르기 페이지** (사용자에게 색을 물어볼 때 사용, 고른 값은 [복사] → 대화창에 붙여 넣기)
 - 월별 색 고르기: https://claude.ai/artifact/SzzZmy27DSoiAZEGCLXPUr (1~12월 배경·카드·칸·제목)
 - 플래너 테마 색 고르기: https://claude.ai/artifact/YMrqrv3BaugqEBVY9Dt5LV (선·잉크·오늘·형광펜)
+- 수입 형광펜 색 고르기: https://claude.ai/artifact/4zWqqo79dWmzu6msLykEr1 (가계부 수입 줄)
 - 지금 적용된 색 표는 PRD.md 7.1절(월별), 7.2절(고정). 현재 months.css에는 12월 블록만 있고 1~11월은 base.css 기본 그레이지
 
 ## 7. 함수 목록
@@ -167,7 +168,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 | money.js | `setupMoneyForm()` / `updateMoneyForm()` | 가계부 추가 폼 select(지출/수입·변동/고정·카테고리·결제수단) 채우기 / 카테고리를 골라야 내용·금액 칸 열기 (UR-35) |
 | money.js | `payTotals(outs)` / `renderPayTotals(outs)` | 결제수단별 지출 합계 / 맨 위 "전체 지출" 아래 카드·현금·계좌이체 한 줄 (UR-37·38) |
 | money.js | `createMoneyEditBox(m)` / `updateMoney(id, changes)` / `categoryOptionsInto(select, fixed, current)` / `cleanCategory(text)` | 내역 줄 누르면 수정 상자 / 고친 값 저장 / 카테고리 select 채우기(추가 폼·수정 상자 같이) / 직접 입력 이름 정리 (UR-42) |
-| money.js | `rowColor(m)` | 내역 줄 형광펜 클래스: 수입 연두 / 고정 보라 / 변동 노랑 (UR-45) |
+| money.js | `rowColor(m)` | 내역 줄 형광펜 클래스: 수입 세이지 / 고정 보라 / 변동 노랑 (UR-45) |
 | money.js | `openMoneyCategory(name)` / `setMoneyCategory(주소 글자)` / `renderMoneyCategory(rows)` / `appendRowsByDate(box, rows)` | 카테고리 누르면 주소 `#money/카테고리`로 / 주소에서 카테고리 기억 / 그달 그 카테고리 내역 그리기 / 날짜별로 묶어 줄 넣기 (UR-46) |
 | money.js | `updateExtraItem(itemId, changes)` | 부대비용 품목 이름·금액 바로 고치기 (결제한 품목이면 내역 지출도 같이, UR-43) |
 | todo-actions.js | `renderAll()` | 저장 없이 화면 전체 다시 그리기 (동기화 뒤) |
@@ -232,7 +233,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 - 한줄 번역: 줄 아래 ㄴ 화살표(아이콘 `M6 4v11h12M14 11l4 4-4 4`) → 그 줄만. 전체: 위 한글 전체, 아래 번역 전체
 - 번역문 글꼴: Zen Old Mincho 14px, 색 `#3D527A` (손글씨 글꼴엔 일본어 글자가 없음)
 - 금액·지출 숫자 글꼴: **나눔고딕(Nanum Gothic)**, `font-variant-numeric: tabular-nums`. base.css `--num`, 클래스 `.num`. 달력 날짜 숫자는 지금 `--serif` 유지
-- 가계부 색: 고정비 `#6F5687`/`#E8E0EF`(보라), 변동비 `#C9A65A`/`#F3EACB`(노랑), 수입 줄 `#8FAA5B`/`#DDE8C3`(연두, UR-45), 금액 글자는 수입 `#3D527A`, 지출 `#8E2B25`. base.css `:root`의 `--income-line`, `--income-bg`, `--fixed`, `--fixed-bg`, `--variable`, `--variable-bg`, `--income`, `--expense` (8절 색 규칙)
+- 가계부 색: 고정비 `#6F5687`/`#E8E0EF`(보라), 변동비 `#C9A65A`/`#F3EACB`(노랑), 수입 줄 `#6B8F71`/`#D0DDCF`(세이지, UR-45), 금액 글자는 수입 `#3D527A`, 지출 `#8E2B25`. base.css `:root`의 `--income-line`, `--income-bg`, `--fixed`, `--fixed-bg`, `--variable`, `--variable-bg`, `--income`, `--expense` (8절 색 규칙)
 - 달력 칸: 오른쪽 아래 그날 지출 합계 작은 빨간 숫자(예: −5.9만)
 - 가계부 카테고리: 고정 = 관리비·통신·구독·보험·저축·월세·급여, 변동 = 식비·배달·쇼핑·생활비·카페·교통·주거·병원·경조사·적금·편의점, 두 목록 끝에 기타(직접 입력) → 넣은 이름은 다음부터 목록에 나옴(따로 저장 안 하고 내역에서 찾음), 자동 = 부대비용 (UR-40·41). 매달 자동: 월세·관리비·통신비·보험·적금
 - 부대비용: 체크한 품목만 그날 지출로 `money`에 추가

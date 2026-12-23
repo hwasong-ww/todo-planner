@@ -34,7 +34,7 @@
   /* 가계부 색 (2단계, 사용자 결정 2026-12-22): 고정비 보라 / 변동비 노랑 + 수입·지출 숫자 색 */
   --fixed: #6F5687;    --fixed-bg: #E8E0EF;
   --variable: #C9A65A; --variable-bg: #F3EACB;
-  --income-line: #8FAA5B; --income-bg: #DDE8C3;   /* 수입 내역 줄 형광펜: 연두 (UR-45) */
+  --income-line: #6B8F71; --income-bg: #D0DDCF;   /* 수입 내역 줄 형광펜: 세이지 (사용자 선택, UR-45) */
   --income: #3D527A;   /* 수입 금액 (남색) */
   --expense: #8E2B25;  /* 지출 금액, 달력 칸 지출 숫자 (어두운 빨강) */
   --trans-ink: #3D527A;/* 일기 번역문 글자 */

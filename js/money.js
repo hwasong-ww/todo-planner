@@ -252,7 +252,7 @@ function updateMoneyForm() {
   document.getElementById("moneyAmount").disabled = !ready;
 }
 
-// 줄의 형광펜 색 클래스: 수입 = 연두, 지출은 고정 = 보라 / 변동 = 노랑 (UR-45)
+// 줄의 형광펜 색 클래스: 수입 = 세이지, 지출은 고정 = 보라 / 변동 = 노랑 (UR-45)
 function rowColor(m) {
   if (m.io === "in") return "income";
   return m.fixed ? "fixed" : "variable";

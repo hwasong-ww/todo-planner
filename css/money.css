@@ -124,7 +124,7 @@
 .m-day { display: flex; align-items: center; gap: 4px; font-size: 0.9rem; white-space: nowrap; }
 .m-day input { width: 48px; text-align: center; }
 
-/* 날짜 묶음 제목 + 내역 한 줄 (지출 고정 = 보라 형광펜, 지출 변동 = 노랑, 수입 = 연두) */
+/* 날짜 묶음 제목 + 내역 한 줄 (지출 고정 = 보라 형광펜, 지출 변동 = 노랑, 수입 = 세이지) */
 .m-date { font-family: var(--serif); font-size: 0.85rem; letter-spacing: 0.12em; color: var(--muted); padding: 14px 0 4px; }   /* 날짜 묶음 사이 여백 */
 .m-row {
   display: flex;
@@ -138,7 +138,7 @@
 }
 .m-row.fixed { --c: var(--fixed); --c-bg: var(--fixed-bg); }
 .m-row.variable { --c: var(--variable); --c-bg: var(--variable-bg); }
-.m-row.income { --c: var(--income-line); --c-bg: var(--income-bg); }   /* 수입은 고정·변동 상관없이 연두 (UR-45) */
+.m-row.income { --c: var(--income-line); --c-bg: var(--income-bg); }   /* 수입은 고정·변동 상관없이 세이지 (UR-45) */
 .m-row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .m-name { font-family: var(--hand); font-size: 1.35rem; line-height: 1.1; word-break: break-all; }
 .m-meta { font-size: 0.72rem; color: var(--muted); }
