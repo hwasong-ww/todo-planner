@@ -102,7 +102,7 @@ JS는 `import` 없이 일반 `<script>`로 불러옵니다(파일 더블클릭 �
 | day-list.js | `#todoList`, `#emptyMsg`, `#dayStats` | 한 줄씩 목록, 빈 안내, 통계 |
 | diary.js | `#diaryView` (`#diaryPrevBtn`, `#diaryDayTitle`, `#diaryNextBtn`, `#diaryBox`: `#diaryTitle`, `#diaryBody`, `#diaryRead`, `#diaryStatus`, `#diaryDeleteBtn`) | 일기 화면 (주소 `#diary/날짜`, 하단 [일기] 탭, 할일 화면과 따로, 날짜마다 1편). 글이 있으면 읽기 화면(`#diaryRead`), 누르면 쓰기(`#diaryBody`) |
 | translate.js | `#transChips` | 번역 칩 한 줄 (본문이 있을 때만) |
-| money.js | `#moneyView` (`#moneyTabs`, `#money-list` / `#money-stats` / `#money-category` / `#money-extra` / `#money-recurring`) | 가계부 (주소 `#money`, 지출 카테고리 하나의 그달 내역은 `#money/카테고리`) |
+| money.js | `#moneyView` (`#moneyTabs`, `#money-list` / `#money-stats` / `#money-category` / `#money-extra` / `#money-recurring`) | 가계부 (주소 `#money`, 지출 카테고리 하나의 그달 내역은 `#money/카테고리`, 부대비용 묶음 하나의 품목은 `#money/부대비용/묶음번호`) |
 | diary.js | `#listView` (`#diaryList`) | 일기 목록 (주소 `#list`) |
 | auth.js | `#authView`, `#accountBar` | 로그인 화면, 맨 아래 "이메일 · 저장됨 · 로그아웃" |
 | main.js | `#tabBar` | 하단 탭 (휴대폰 아래 고정, PC 맨 위 한 줄) |
@@ -169,7 +169,8 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 | money.js | `payTotals(outs)` / `renderPayTotals(outs)` | 결제수단별 지출 합계 / 맨 위 "전체 지출" 아래 카드·현금·계좌이체 한 줄 (UR-37·38) |
 | money.js | `createMoneyEditBox(m)` / `updateMoney(id, changes)` / `categoryOptionsInto(select, fixed, current)` / `cleanCategory(text)` | 내역 줄 누르면 수정 상자 / 고친 값 저장 / 카테고리 select 채우기(추가 폼·수정 상자 같이) / 직접 입력 이름 정리 (UR-42) |
 | money.js | `rowColor(m)` | 내역 줄 형광펜 클래스: 수입 세이지 / 고정 보라 / 변동 노랑 (UR-45) |
-| money.js | `openMoneyCategory(name)` / `setMoneyCategory(주소 글자)` / `renderMoneyCategory(rows)` / `appendRowsByDate(box, rows)` | 카테고리 누르면 주소 `#money/카테고리`로 / 주소에서 카테고리 기억 / 그달 그 카테고리 내역 그리기 / 날짜별로 묶어 줄 넣기 (UR-46) |
+| money.js | `openMoneyCategory(name)` / `setMoneyCategory(주소 글자)` / `renderMoneyCategory(rows)` / `appendRowsByDate(box, rows, groupExtras)` | 카테고리 누르면 주소 `#money/카테고리`로 / 주소에서 카테고리 기억 / 그달 그 카테고리 내역 그리기 / 날짜별로 묶어 줄 넣기 (UR-46) |
+| money.js | `extraOfRow(m)` / `createExtraGroupRow(extra, rows)` / `openMoneyExtra(extraId)` | 내역 줄이 온 부대비용 묶음 찾기 / [내역]의 "부대비용" 한 줄 / 누르면 주소 `#money/부대비용/묶음번호`로, 화면은 `renderMoneyCategory()`가 같이 그림 (UR-47) |
 | money.js | `updateExtraItem(itemId, changes)` | 부대비용 품목 이름·금액 바로 고치기 (결제한 품목이면 내역 지출도 같이, UR-43) |
 | todo-actions.js | `renderAll()` | 저장 없이 화면 전체 다시 그리기 (동기화 뒤) |
 

@@ -4,6 +4,7 @@
     - 위: 이번 달 수입 · 지출 · 남은 돈
     - [내역]     지출/수입, 고정/변동(보라/노랑), 카테고리를 칩으로 골라 적기. 날짜별로 묶어 보기
     - [주별·월별] 주마다 지출·수입 합계, 지출 카테고리 막대, 고정비/변동비 합계
+    - 부대비용 내역: [내역]에 묶음마다 "부대비용" 한 줄로 보이고, 누르면 그 묶음의 품목 화면 (주소 #money/부대비용/묶음번호)
     - 카테고리 내역: [주별·월별]의 지출 카테고리를 누르면 그 카테고리의 이 달 지출만 (주소 #money/카테고리)
     - [부대비용] 제목 + 품목·비용 체크리스트. 체크(결제)한 품목만 그날 지출로 [내역]에 자동 추가
     - [매달 자동] 월세·관리비·통신비·보험·적금 같은 고정비 규칙. 매달 그 날짜에 고정 지출로 자동 추가
@@ -17,7 +18,8 @@ let moneyFlow = "all";        // 내역 거르기: all 전체 / out 지출 / in 
 const moneyForm = { io: "out", fixed: false, category: "", pay: "카드" };   // 추가 폼에서 고른 값 (카테고리 "" = 아직 안 고름)
 let moneyEditingId = null;    // 수정 상자를 연 내역 줄 id (null = 없음, UR-42)
 let moneyCategoryName = "";   // 내역을 보고 있는 지출 카테고리 ("" = 안 봄, UR-46)
-let moneyScrollY = 0;         // 카테고리를 누를 때의 스크롤 위치 (돌아올 때 그 자리로)
+let moneyExtraId = "";        // 품목을 보고 있는 부대비용 묶음 번호 글자 ("" = 안 봄, UR-47)
+let moneyScrollY = 0;         // 카테고리·부대비용 줄을 누를 때의 스크롤 위치 (돌아올 때 그 자리로)
 
 // 금액 글자: 9500 → "₩9,500"
 function won(amount) {
@@ -146,17 +148,44 @@ function renderMoneyList(rows) {
   const list = document.getElementById("moneyRows");
   list.innerHTML = "";
   const shown = rows.filter((m) => moneyFlow === "all" || m.io === moneyFlow);
-  appendRowsByDate(list, shown);
+  appendRowsByDate(list, shown, true);   // 부대비용은 묶음마다 한 줄로 (UR-47)
   if (!shown.length) list.appendChild(el("p", "empty-msg m-empty", "이 달 내역이 없어요."));
 }
 
 // 내역 줄을 날짜별로 묶어 넣기, 최근 날짜 위 ([내역]·카테고리 내역 같이 씀)
-function appendRowsByDate(box, rows) {
+// groupExtras: true면 같은 날 같은 묶음의 부대비용 품목들을 "부대비용" 한 줄로 합침 ([내역]만)
+function appendRowsByDate(box, rows, groupExtras = false) {
+  const shownExtras = new Set();   // 이미 한 줄로 넣은 "날짜/묶음 번호"
   const sorted = [...rows].sort((a, b) => (a.date === b.date ? b.id - a.id : a.date < b.date ? 1 : -1));
   sorted.forEach((m, i) => {
     if (i === 0 || sorted[i - 1].date !== m.date) box.appendChild(el("div", "m-date", dateLabel(m.date)));
-    box.appendChild(createMoneyRow(m));
+    const extra = groupExtras ? extraOfRow(m) : null;
+    if (!extra) { box.appendChild(createMoneyRow(m)); return; }
+    const groupKey = `${m.date}/${extra.id}`;
+    if (shownExtras.has(groupKey)) return;
+    shownExtras.add(groupKey);
+    box.appendChild(createExtraGroupRow(extra, sorted.filter((r) => r.date === m.date && extraOfRow(r) === extra)));
   });
+}
+
+// 내역 줄이 부대비용에서 온 것이면 그 묶음, 아니면 null
+// ※ 수정 상자에서 카테고리나 수입/지출을 바꾼 품목은 보통 내역 줄로 봄
+function extraOfRow(m) {
+  if (!m.extra_item_id || m.io !== "out" || m.category !== EXTRA_CATEGORY) return null;
+  const item = extraItems.find((it) => it.id === m.extra_item_id);
+  return (item && extras.find((x) => x.id === item.extra_id)) || null;
+}
+
+// [내역]의 부대비용 한 줄: [부대비용 / 묶음 제목 · 품목 3개] [−₩90,000 ›]. 누르면 품목 화면 (UR-47)
+function createExtraGroupRow(extra, rows) {
+  const row = el("button", "m-row m-extra-row " + (rows.every((m) => m.fixed) ? "fixed" : "variable"));
+  row.type = "button";
+  row.title = `${extra.title} 품목 보기`;
+  row.addEventListener("click", () => openMoneyExtra(extra.id));
+  const textBox = el("span", "m-row-text");
+  textBox.append(el("span", "m-name", EXTRA_CATEGORY), el("span", "m-meta", `${extra.title} · 품목 ${rows.length}개`));
+  row.append(textBox, el("span", "m-amount out", "−" + won(sumAmount(rows))));
+  return row;
 }
 
 // 맨 위 "전체 지출" 아래 결제수단별 합계 한 줄: 카드 · 현금 · 계좌이체 (+ 미지정이 있으면) (UR-38)
@@ -530,40 +559,53 @@ function openMoneyCategory(name) {
   location.hash = "money/" + encodeURIComponent(name);
 }
 
-// 주소에서 읽은 카테고리 기억하기 ("" = 보통 가계부 화면). 카테고리 화면에서 돌아온 것이면 true
-function setMoneyCategory(encodedName) {
+// [내역]에서 부대비용 줄을 누르면 주소를 #money/부대비용/묶음번호 로 바꿈 (UR-47)
+function openMoneyExtra(extraId) {
+  moneyScrollY = window.scrollY;
+  location.hash = `money/${encodeURIComponent(EXTRA_CATEGORY)}/${extraId}`;
+}
+
+// 주소에서 읽은 카테고리(+ 부대비용 묶음 번호) 기억하기 ("" = 보통 가계부 화면). 카테고리 화면에서 돌아온 것이면 true
+// 카테고리 이름 속 "/"는 주소에서 %2F로 바뀌므로, 그냥 "/"는 묶음 번호 앞에만 있음
+function setMoneyCategory(encodedPath) {
+  const [encodedName, extraId = ""] = encodedPath.split("/");
   let name = "";
   try { name = decodeURIComponent(encodedName); } catch (e) { name = ""; }   // 잘못된 주소면 보통 가계부로
   const isBack = !!moneyCategoryName && !name;
-  if (name !== moneyCategoryName) moneyEditingId = null;   // 화면이 바뀌면 열어 둔 수정 상자 닫기
-  if (name) moneyTab = "stats";                            // 돌아가면 [주별·월별]
+  if (name !== moneyCategoryName || extraId !== moneyExtraId) moneyEditingId = null;   // 화면이 바뀌면 열어 둔 수정 상자 닫기
+  if (name) moneyTab = extraId ? "list" : "stats";         // 돌아가면 [내역] 또는 [주별·월별]
   moneyCategoryName = name;
+  moneyExtraId = name ? extraId : "";
   return isBack;
 }
 
-// 화면: [‹ 주별·월별] / 이름 + 합계 / 건수·비율·결제수단별 합계 / 날짜별 내역 줄 (누르면 수정)
+// 부대비용 묶음 화면도 같은 모양: 이름 자리에 묶음 제목, 그 묶음의 품목만 (UR-47)
+// 화면: [‹ 주별·월별] 또는 [‹ 내역] / 이름 + 합계 / 건수·비율·결제수단별 합계 / 날짜별 내역 줄 (누르면 수정)
 function renderMoneyCategory(rows) {
   const box = document.getElementById("money-category");
   box.innerHTML = "";
   const outs = rows.filter((m) => m.io === "out");
-  const mine = outs.filter((m) => m.category === moneyCategoryName);
+  const extra = extras.find((x) => String(x.id) === moneyExtraId);
+  const mine = moneyExtraId
+    ? outs.filter((m) => extra && extraOfRow(m) === extra)
+    : outs.filter((m) => m.category === moneyCategoryName);
   const sum = sumAmount(mine);
 
-  const back = moneyChip("‹ 주별·월별", false, () => { location.hash = "money"; });
+  const back = moneyChip(moneyExtraId ? "‹ 내역" : "‹ 주별·월별", false, () => { location.hash = "money"; });
   back.classList.add("m-cat-back");
   box.appendChild(back);
 
   const head = el("div", "m-cat-head");
-  head.append(el("h3", "m-cat-name", moneyCategoryName), el("span", "num out m-cat-sum", won(sum)));
+  head.append(el("h3", "m-cat-name", extra ? extra.title : moneyCategoryName), el("span", "num out m-cat-sum", won(sum)));
   box.appendChild(head);
 
   if (!mine.length) {
-    box.appendChild(el("p", "empty-msg m-empty", `${viewMonth + 1}월에는 이 카테고리 지출이 없어요.`));
+    box.appendChild(el("p", "empty-msg m-empty", `${viewMonth + 1}월에는 이 ${moneyExtraId ? "부대비용" : "카테고리"} 지출이 없어요.`));
     return;
   }
 
   // 예: "3건 · 전체 지출의 24%" / "카드 ₩30,000 · 현금 ₩5,000" (쓴 결제수단만)
-  const info = el("p", "m-cat-info", `${mine.length}건 · 전체 지출의 ${Math.round((sum / sumAmount(outs)) * 100)}%`);
+  const info = el("p", "m-cat-info", `${moneyExtraId ? EXTRA_CATEGORY + " · " : ""}${mine.length}건 · 전체 지출의 ${Math.round((sum / sumAmount(outs)) * 100)}%`);
   const pays = payTotals(mine).filter(([, paySum]) => paySum > 0);
   info.append(document.createElement("br"), pays.map(([pay, paySum]) => `${pay} ${won(paySum)}`).join(" · "));
   box.appendChild(info);

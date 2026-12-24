@@ -176,6 +176,7 @@ function handleRoute() {
 
   // 가계부·일기 목록: 고른 날짜는 그대로 두고 화면만 바꿈
   // #money/식비 처럼 뒤에 카테고리가 붙으면 그 카테고리의 이 달 내역 화면 (UR-46)
+  // #money/부대비용/묶음번호 면 그 부대비용 묶음의 품목 화면 (UR-47)
   if (key === "money" || key.startsWith("money/") || key === "list") {
     const view = key === "list" ? "list" : "money";
     setRouteView(view);

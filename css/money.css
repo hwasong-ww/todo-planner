@@ -155,6 +155,9 @@
 }
 .m-del:hover { background: rgba(0, 0, 0, 0.07); color: var(--today); }
 .m-row { cursor: pointer; }   /* 줄을 누르면 수정 상자 (UR-42) */
+/* 부대비용 묶음 줄 = 버튼: 누르면 품목 화면으로 (UR-47) */
+.m-extra-row { width: 100%; padding-right: 10px; border-width: 0 0 0 4px; color: var(--ink); font-family: var(--body); text-align: left; }
+.m-extra-row .m-amount::after { content: " ›"; color: var(--muted); }   /* 들어갈 수 있다는 표시 */
 /* 내역 수정 상자: 줄과 같은 형광펜 바탕 + 추가 폼과 같은 칸 */
 .m-edit {
   padding: 10px;
