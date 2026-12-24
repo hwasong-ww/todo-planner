@@ -176,14 +176,34 @@ function extraOfRow(m) {
   return (item && extras.find((x) => x.id === item.extra_id)) || null;
 }
 
-// [내역]의 부대비용 한 줄: [부대비용 / 묶음 제목 · 품목 3개] [−₩90,000]. 누르면 품목 화면 (UR-47)
+// 부대비용 폴더 아이콘: 손으로 그린 느낌의 회색 폴더 (크기는 글씨에 맞춤, 색은 css/money.css .m-folder) (UR-47)
+function folderIcon() {
+  const SVG = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("viewBox", "9.6 11 26 21.5");
+  svg.setAttribute("class", "m-folder");
+  svg.setAttribute("aria-hidden", "true");
+  // [클래스, 그림]: 폴더 테두리 + 안쪽 오른쪽·아래 그림자
+  [["m-folder-line", "M11.4 12.9C13.5 12.6 15.6 12.7 17.4 12.8C19.6 13 20.2 16.9 22.6 17.1C26.4 17.3 30.2 16.9 33.7 17.1C34 21.6 33.6 26.2 33.6 30.7C29.7 30.8 25.8 30.3 21.8 30.2C18.3 30.1 14.8 30.4 11.3 30C11.1 24.3 11.4 18.6 11.4 12.9Z"],
+   ["m-folder-shade", "M31.9 18.2C31.5 21.5 32.6 26 30.4 27.8C26 29 18 28.6 12.4 28.8L12.4 29.2L32.6 29.7L32.7 18.2Z"]].forEach(([name, d]) => {
+    const path = document.createElementNS(SVG, "path");
+    path.setAttribute("class", name);
+    path.setAttribute("d", d);
+    svg.appendChild(path);
+  });
+  return svg;
+}
+
+// [내역]의 부대비용 한 줄: [폴더 아이콘 부대비용 / 묶음 제목 · 품목 3개] [−₩90,000]. 누르면 품목 화면 (UR-47)
 function createExtraGroupRow(extra, rows) {
   const row = el("button", "m-row m-extra-row " + (rows.every((m) => m.fixed) ? "fixed" : "variable"));
   row.type = "button";
   row.title = `${extra.title} 품목 보기`;
   row.addEventListener("click", () => openMoneyExtra(extra.id));
   const textBox = el("span", "m-row-text");
-  textBox.append(el("span", "m-name", EXTRA_CATEGORY), el("span", "m-meta", `${extra.title} · 품목 ${rows.length}개`));
+  const name = el("span", "m-name", EXTRA_CATEGORY);
+  name.prepend(folderIcon());   // 글씨 앞에 폴더 아이콘
+  textBox.append(name, el("span", "m-meta", `${extra.title} · 품목 ${rows.length}개`));
   row.append(textBox, el("span", "m-amount out", "−" + won(sumAmount(rows))));
   return row;
 }
@@ -596,7 +616,9 @@ function renderMoneyCategory(rows) {
   box.appendChild(back);
 
   const head = el("div", "m-cat-head");
-  head.append(el("h3", "m-cat-name", extra ? extra.title : moneyCategoryName), el("span", "num out m-cat-sum", won(sum)));
+  const title = el("h3", "m-cat-name", extra ? extra.title : moneyCategoryName);
+  if (extra) title.prepend(folderIcon());   // 부대비용 묶음이면 [내역] 줄과 같은 폴더 아이콘
+  head.append(title, el("span", "num out m-cat-sum", won(sum)));
   box.appendChild(head);
 
   if (!mine.length) {

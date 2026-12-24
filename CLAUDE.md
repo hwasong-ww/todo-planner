@@ -171,6 +171,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 | money.js | `rowColor(m)` | 내역 줄 형광펜 클래스: 수입 세이지 / 고정 보라 / 변동 노랑 (UR-45) |
 | money.js | `openMoneyCategory(name)` / `setMoneyCategory(주소 글자)` / `renderMoneyCategory(rows)` / `appendRowsByDate(box, rows, groupExtras)` | 카테고리 누르면 주소 `#money/카테고리`로 / 주소에서 카테고리 기억 / 그달 그 카테고리 내역 그리기 / 날짜별로 묶어 줄 넣기 (UR-46) |
 | money.js | `extraOfRow(m)` / `createExtraGroupRow(extra, rows)` / `openMoneyExtra(extraId)` | 내역 줄이 온 부대비용 묶음 찾기 / [내역]의 "부대비용" 한 줄 / 누르면 주소 `#money/부대비용/묶음번호`로, 화면은 `renderMoneyCategory()`가 같이 그림 (UR-47) |
+| money.js | `folderIcon()` | 부대비용 줄·묶음 화면 제목 앞 회색 폴더 아이콘(SVG). 크기·색은 money.css `.m-folder` (UR-47) |
 | money.js | `updateExtraItem(itemId, changes)` | 부대비용 품목 이름·금액 바로 고치기 (결제한 품목이면 내역 지출도 같이, UR-43) |
 | todo-actions.js | `renderAll()` | 저장 없이 화면 전체 다시 그리기 (동기화 뒤) |
 
