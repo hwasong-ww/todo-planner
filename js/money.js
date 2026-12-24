@@ -183,14 +183,10 @@ function folderIcon() {
   svg.setAttribute("viewBox", "9.6 11 26 21.5");
   svg.setAttribute("class", "m-folder");
   svg.setAttribute("aria-hidden", "true");
-  // [클래스, 그림]: 폴더 테두리 + 안쪽 오른쪽·아래 그림자
-  [["m-folder-line", "M11.4 12.9C13.5 12.6 15.6 12.7 17.4 12.8C19.6 13 20.2 16.9 22.6 17.1C26.4 17.3 30.2 16.9 33.7 17.1C34 21.6 33.6 26.2 33.6 30.7C29.7 30.8 25.8 30.3 21.8 30.2C18.3 30.1 14.8 30.4 11.3 30C11.1 24.3 11.4 18.6 11.4 12.9Z"],
-   ["m-folder-shade", "M31.9 18.2C31.5 21.5 32.6 26 30.4 27.8C26 29 18 28.6 12.4 28.8L12.4 29.2L32.6 29.7L32.7 18.2Z"]].forEach(([name, d]) => {
-    const path = document.createElementNS(SVG, "path");
-    path.setAttribute("class", name);
-    path.setAttribute("d", d);
-    svg.appendChild(path);
-  });
+  // 폴더 테두리 선만 (안은 비어서 줄 바탕색이 그대로 보임)
+  const line = document.createElementNS(SVG, "path");
+  line.setAttribute("d", "M11.4 12.9C13.5 12.6 15.6 12.7 17.4 12.8C19.6 13 20.2 16.9 22.6 17.1C26.4 17.3 30.2 16.9 33.7 17.1C34 21.6 33.6 26.2 33.6 30.7C29.7 30.8 25.8 30.3 21.8 30.2C18.3 30.1 14.8 30.4 11.3 30C11.1 24.3 11.4 18.6 11.4 12.9Z");
+  svg.appendChild(line);
   return svg;
 }
 

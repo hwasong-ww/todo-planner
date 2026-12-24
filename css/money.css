@@ -157,10 +157,9 @@
 .m-row { cursor: pointer; }   /* 줄을 누르면 수정 상자 (UR-42) */
 /* 부대비용 묶음 줄 = 버튼: 누르면 품목 화면으로 (UR-47). 오른쪽 여백 38px = ✕ 자리만큼 비워 금액을 다른 줄과 맞춤 */
 .m-extra-row { width: 100%; padding-right: 38px; border-width: 0 0 0 4px; color: var(--ink); font-family: var(--body); text-align: left; }
-/* 부대비용 폴더 아이콘: 글씨 크기에 따라 커지고 작아짐(em), 회색 */
+/* 부대비용 폴더 아이콘: 글씨 크기에 따라 커지고 작아짐(em), 회색 선 */
 .m-folder { width: 0.95em; height: 0.8em; margin-right: 0.28em; vertical-align: -0.06em; }
-.m-folder-line { fill: var(--paper); stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; }
-.m-folder-shade { fill: var(--muted); opacity: 0.3; }
+.m-folder path { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; }   /* 선만, 안은 비움 */
 /* 내역 수정 상자: 줄과 같은 형광펜 바탕 + 추가 폼과 같은 칸 */
 .m-edit {
   padding: 10px;
