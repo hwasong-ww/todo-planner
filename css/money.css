@@ -155,9 +155,8 @@
 }
 .m-del:hover { background: rgba(0, 0, 0, 0.07); color: var(--today); }
 .m-row { cursor: pointer; }   /* 줄을 누르면 수정 상자 (UR-42) */
-/* 부대비용 묶음 줄 = 버튼: 누르면 품목 화면으로 (UR-47) */
-.m-extra-row { width: 100%; padding-right: 10px; border-width: 0 0 0 4px; color: var(--ink); font-family: var(--body); text-align: left; }
-.m-extra-row .m-amount::after { content: " ›"; color: var(--muted); }   /* 들어갈 수 있다는 표시 */
+/* 부대비용 묶음 줄 = 버튼: 누르면 품목 화면으로 (UR-47). 오른쪽 여백 38px = ✕ 자리만큼 비워 금액을 다른 줄과 맞춤 */
+.m-extra-row { width: 100%; padding-right: 38px; border-width: 0 0 0 4px; color: var(--ink); font-family: var(--body); text-align: left; }
 /* 내역 수정 상자: 줄과 같은 형광펜 바탕 + 추가 폼과 같은 칸 */
 .m-edit {
   padding: 10px;
@@ -193,22 +192,19 @@
 .m-trow small { font-size: 0.72rem; color: var(--muted); }
 .m-thead { font-size: 0.78rem; color: var(--muted); border-bottom-color: var(--line); padding: 4px 0; }
 .m-thead .num { font-family: var(--body); }
-/* 카테고리 한 줄 = 버튼: 누르면 그 카테고리의 이 달 내역 화면으로 (UR-46) */
+/* 카테고리 한 줄 = 버튼: 누르면 그 카테고리의 이 달 내역 화면으로 (UR-46). 겉모습은 화살표·여백 없이 막대만 */
 .m-cat {
   display: flex;
   flex-direction: column;
   gap: 3px;
   width: 100%;
-  padding: 7px 4px;
+  padding: 0;
   border: none;
-  border-radius: 6px;
   background: transparent;
   color: var(--ink);
   font-family: var(--body);
   text-align: left;
 }
-.m-cat:hover { background: rgba(0, 0, 0, 0.04); }
-.m-cat .num::after { content: " ›"; color: var(--muted); }   /* 누를 수 있다는 표시 */
 .m-cat-line { display: flex; justify-content: space-between; font-size: 0.85rem; }
 .m-bar { height: 8px; border-radius: 4px; background: rgba(119, 114, 107, 0.18); overflow: hidden; }
 .m-bar-fill { height: 100%; border-radius: 4px; background: var(--expense); opacity: 0.75; }
