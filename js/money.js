@@ -176,7 +176,7 @@ function extraOfRow(m) {
   return (item && extras.find((x) => x.id === item.extra_id)) || null;
 }
 
-// [내역]의 부대비용 한 줄: [부대비용 / 묶음 제목 · 품목 3개] [−₩90,000]. 누르면 품목 화면 (UR-47)
+// [내역]의 부대비용 한 줄: [부대비용 / 묶음 제목 · 품목 3개] [−₩90,000 ›]. 누르면 품목 화면 (UR-47)
 function createExtraGroupRow(extra, rows) {
   const row = el("button", "m-row m-extra-row " + (rows.every((m) => m.fixed) ? "fixed" : "variable"));
   row.type = "button";
