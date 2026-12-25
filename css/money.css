@@ -199,6 +199,7 @@
 .m-cat {
   display: flex;
   flex-direction: column;
+  align-items: stretch;   /* 예전 아이폰 Safari는 버튼 속 줄을 글자 폭으로 줄여 막대가 사라짐 → 끝까지 늘리기 (UR-48) */
   gap: 3px;
   width: 100%;
   padding: 0;
@@ -208,6 +209,7 @@
   font-family: var(--body);
   text-align: left;
 }
+.m-cat-line, .m-bar { width: 100%; }   /* 버튼 정렬 기본값과 상관없이 줄·막대를 끝까지 (UR-48) */
 .m-cat-line { display: flex; justify-content: space-between; font-size: 0.85rem; }
 .m-bar { height: 8px; border-radius: 4px; background: rgba(119, 114, 107, 0.18); overflow: hidden; }
 .m-bar-fill { height: 100%; border-radius: 4px; background: var(--expense); opacity: 0.75; }
