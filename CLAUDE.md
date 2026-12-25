@@ -182,7 +182,7 @@ calendar.js       renderCalendar()에서 document.body.dataset.month = 보고 �
 - 색상은 `css/base.css` `:root` 변수와 `css/months.css`로만 관리 (다른 CSS 안에 HEX 직접 쓰지 않기)
 - 새 달 색이 어두우면 카드 위 글자가 보이는지 꼭 확인하고 `--on-card` 등을 지정
 - 사용자가 색을 골라야 할 때는 색 고르기 페이지를 만들어 보여주고 확인받기
-- `<button>`에 `display: flex`를 쓰면 `align-items`를 꼭 직접 적기 (아이폰 Safari 기본값이 `flex-start`라 안쪽 줄·막대 폭이 줄어듦, UR-48)
+- `<button>`에 `display: flex`를 쓰면 `align-items`를 꼭 직접 적기 (예전 아이폰 Safari는 버튼 기본값이 `flex-start`라 안쪽 줄·막대 폭이 줄어듦, UR-48)
 - 새 JS 파일을 만들면 `todo.html`에서 `main.js` 위에 추가
 - 저장은 항상 `storage.js`의 `save○○()`만 부르기 → 로그인 상태면 sync.js가 알아서 올림. 새 데이터 종류를 만들면 `supabase/schema.sql`(표+RLS)과 `sync.js`의 `SYNC_TABLES`에도 추가
 - 비밀 키(DeepL, Supabase service_role)는 코드에 쓰지 않기. `config.js`에는 공개 키만
