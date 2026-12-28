@@ -52,6 +52,7 @@
 .money-pay-totals b { font-weight: 700; }
 .m-pay-all { border-top: 1px solid var(--line); font-weight: 700; }
 .num.out { color: var(--expense); }
+.m-pay-card { color: var(--muted); }   /* 카드 납입 참고 줄 (UR-49) */
 
 /* 둥근 칩 (고른 칩 = 잉크색 바탕) */
 .m-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -69,7 +70,7 @@
 
 /* 거르기 칩 + 고정/변동 색 설명 */
 .m-flow-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.m-flow-line .m-chips { flex: 1; }
+.m-flow-line .m-chips { flex: 1 0 100%; }   /* 칩 4개는 한 줄, 색 설명은 그 아래 줄 (UR-49) */
 .m-legend { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--muted); }
 .m-legend::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
 .m-legend.fixed { --c: var(--fixed); }
@@ -117,7 +118,7 @@
 }
 .money-selects #moneyIo, .money-selects #moneyFixed { flex-grow: 2; }
 .money-selects #moneyCategory, .money-selects #moneyPay { flex-grow: 3; }
-.m-pay-row { grid-template-columns: 1fr auto; }   /* 결제수단 합계 줄: 이름 | 금액 */
+.m-trow.m-pay-row { grid-template-columns: 1fr auto; }   /* 결제수단 합계 줄: 이름 | 금액 */
 #moneyAmount, #recurringAmount { width: 110px; text-align: right; font-family: var(--num); }
 #moneyDate, #extraDate { flex: 1; }
 .m-chip-group { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -139,6 +140,7 @@
 .m-row.fixed { --c: var(--fixed); --c-bg: var(--fixed-bg); }
 .m-row.variable { --c: var(--variable); --c-bg: var(--variable-bg); }
 .m-row.income { --c: var(--income-line); --c-bg: var(--income-bg); }   /* 수입은 고정·변동 상관없이 세이지 (UR-45) */
+.m-row.card-pay, .m-edit.card-pay { --c: var(--record); --c-bg: var(--record-bg); }   /* 카드 납입: 기록만 하는 회색 줄 (UR-49) */
 .m-row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .m-name { font-family: var(--hand); font-size: 1.35rem; line-height: 1.1; word-break: break-all; }
 .m-meta { font-size: 0.72rem; color: var(--muted); }

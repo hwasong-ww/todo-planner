@@ -48,7 +48,11 @@ const CUSTOM_CATEGORY = "기타";   // 목록 맨 끝. 고르면 새 카테고�
 const MONEY_CATEGORIES = FIXED_CATEGORIES.concat(VARIABLE_CATEGORIES, [CUSTOM_CATEGORY]);
 const EXTRA_CATEGORY = "부대비용";
 // 지출 결제수단 (UR-37): 추가 폼 select, 내역 줄, 월별 합계에 쓰임
-const PAY_METHODS = ["카드", "현금", "계좌이체"];
+const PAY_METHODS = ["신용카드", "체크카드", "현금", "계좌이체"];
+const OLD_CARD_PAY = "카드";      // 신용·체크로 나누기 전에 적은 내역의 결제수단. 바꾸지 않고 "카드(구분 전)"으로 보임 (UR-49)
+// 카드 납입 (UR-49): 카드값을 낸 기록. 이 카테고리의 줄은 지출·결제수단·주별·월별·달력 합계에 모두 안 들어감
+// ※ 표 구조를 바꾸지 않으려고 io는 "out" 그대로 두고 카테고리로 구분 (js/money.js isCardPayment)
+const CARD_PAYMENT_CATEGORY = "카드 납입";
 // 매달 자동 고정비를 빠르게 넣는 버튼 (이름, 카테고리)
 const RECURRING_PRESETS = [["월세", "주거"], ["관리비", "관리비"], ["통신비", "통신"], ["보험", "보험"], ["적금", "저축"]];
 const WEEK_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
@@ -61,7 +65,7 @@ const MAX_PREVIEW = 3;                  // 달력 칸에 보여줄 할일 최대
 // ----- 상태 변수 (지금 화면이 어떤 상태인지 기억) -----
 let data = {};               // 전체 할일 데이터 (날짜 키 → 배열)
 let diary = {};              // 전체 일기 데이터 (날짜 키 → { title, lines: [{ ko, ja, jaSrc, en, enSrc }], full, updatedAt })
-let money = [];              // 가계부 내역 [{ id, date, io, fixed, category, name, amount, recurring_id, extra_item_id }]
+let money = [];              // 가계부 내역 [{ id, date, io, fixed, category, name, amount, pay, recurring_id, extra_item_id }]
 let recurring = [];          // 매달 자동 규칙 [{ id, name, category, amount, day, last_month }]
 let extras = [];             // 부대비용 묶음 [{ id, title, date }]
 let extraItems = [];         // 부대비용 품목 [{ id, extra_id, name, cost, checked }]

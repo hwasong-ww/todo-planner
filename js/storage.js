@@ -6,7 +6,7 @@
     할일 data      { "2026-12-09": [ { id, text, time, color, memo, done } ] }
     일기 diary     { "2026-12-09": { title, lines: [ { ko, ja, jaSrc, en, enSrc } ], full: { ja: { text, src } }, updatedAt } }
                    (lines = 본문 한 줄씩. ja/en = 그 줄 번역, jaSrc/enSrc = 번역할 때의 한글 → 다르면 "고친 줄")
-    가계부 money   [ { id, date, io: "out"|"in", fixed, category, name, amount, recurring_id, extra_item_id } ]
+    가계부 money   [ { id, date, io: "out"|"in", fixed, category, name, amount, pay, recurring_id, extra_item_id } ]
     recurring / extras / extraItems → settings.js 설명 참고
   규칙: 다른 파일은 save○○() 만 부르면 됩니다. 어디에 저장할지는 이 파일과 sync.js 가 정합니다.
 */
